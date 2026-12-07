@@ -167,7 +167,7 @@ const rgbToHex = (c: RGB) =>
     .join('');
 const mixRgb = (a: RGB, b: RGB, t: number): RGB => a.map((v, i) => v + (b[i]! - v) * t) as RGB;
 function luminance([r, g, b]: RGB): number {
-  const f = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const f = (c: number) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 }
 export function contrastRatio(a: string, b: string): number {
@@ -175,22 +175,91 @@ export function contrastRatio(a: string, b: string): number {
   return (x + 0.05) / (y + 0.05);
 }
 
-/** 浅色主题主色上是白字、深色主题主色上是深色字（与 tokens.css 一致） */
-const LIGHT_ON = '#ffffff';
-const DARK_BG = '#0a1020';
+const WHITE = '#ffffff';
+const DARK_INK = '#201827';
 
-/**
- * 主色调整到可读（设计系统 §2.2）：浅色主题与白字对比 ≥ 4.5，深色主题与深色底对比 ≥ 4.5。
- * 同时给出悬停色与浅底上的文字色（选中项、标签胶囊）。
- */
-export function accentTokens(hex: string, dark: boolean): { primary: string; hover: string; softFg: string } {
-  let c = hexToRgb(hex);
-  if (!dark) for (let i = 0; i < 30 && contrastRatio(rgbToHex(c), LIGHT_ON) < 4.5; i++) c = mixRgb(c, [0, 0, 0], 0.08);
-  else for (let i = 0; i < 30 && contrastRatio(rgbToHex(c), DARK_BG) < 4.5; i++) c = mixRgb(c, [255, 255, 255], 0.1);
+function toHsl([red, green, blue]: RGB): [hue: number, saturation: number, lightness: number] {
+  const [r, g, b] = [red / 255, green / 255, blue / 255];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const lightness = (max + min) / 2;
+  const chroma = max - min;
+  if (!chroma) return [0, 0, lightness];
+  const sector = max === r ? (g - b) / chroma : max === g ? 2 + (b - r) / chroma : 4 + (r - g) / chroma;
+  return [(sector * 60 + 360) % 360, chroma / (1 - Math.abs(2 * lightness - 1)), lightness];
+}
+
+function hslHex(hue: number, saturation: number, lightness: number): string {
+  const level = Math.max(0, Math.min(1, lightness));
+  const amplitude = saturation * Math.min(level, 1 - level);
+  const channel = (offset: number) => {
+    const phase = (offset + hue / 30) % 12;
+    return (level - amplitude * Math.max(-1, Math.min(phase - 3, 9 - phase, 1))) * 255;
+  };
+  return rgbToHex([channel(0), channel(8), channel(4)]);
+}
+
+function surfaceTints(hue: number, saturation: number, dark: boolean) {
   return {
-    primary: rgbToHex(c),
-    hover: rgbToHex(mixRgb(c, dark ? [255, 255, 255] : [0, 0, 0], 0.15)),
-    softFg: rgbToHex(mixRgb(c, dark ? [255, 255, 255] : [0, 0, 0], dark ? 0.55 : 0.4)),
+    tintSurface: hslHex(hue, Math.min(saturation, 0.58), dark ? 0.67 : 0.52),
+    tintSunken: hslHex(hue, Math.min(saturation, 0.64), dark ? 0.61 : 0.47),
+  };
+}
+
+function darkReference(hue: number, saturation: number): string {
+  const { tintSurface, tintSunken } = surfaceTints(hue, saturation, true);
+  const charcoal = hexToRgb('#15141a');
+  const panel = mixRgb(charcoal, hexToRgb(tintSurface), 0.14).map(Math.ceil) as RGB;
+  const sunken = mixRgb(charcoal, hexToRgb(tintSunken), 0.2).map(Math.ceil) as RGB;
+  // 对混色通道向上取整，确保实际面板和黑白图片的中性下沉面都满足对比度。
+  const brightest = [panel, sunken, hexToRgb('#303034')].reduce((a, b) => (luminance(a) >= luminance(b) ? a : b));
+  return rgbToHex(brightest);
+}
+
+function fitLightness(hue: number, saturation: number, start: number, reference: string, lighten: boolean): string {
+  const direction = lighten ? 1 : -1;
+  for (let step = 0; step < 100; step++) {
+    const color = hslHex(hue, saturation, start + (direction * step) / 100);
+    if (contrastRatio(color, reference) >= 4.5) return color;
+  }
+  return lighten ? WHITE : '#000000';
+}
+
+/** 调整明度以保证主操作和选中态文字的对比度，同时保留图片的色相。 */
+export function accentTokens(hex: string, dark: boolean): { primary: string; hover: string; softFg: string } {
+  const [hue, saturation, lightness] = toHsl(hexToRgb(hex));
+  const controlled = Math.min(saturation, dark ? 0.78 : 0.83);
+  const start = dark ? Math.max(0.48, Math.min(0.69, lightness)) : Math.min(0.59, lightness);
+  const keepSeed = !dark && contrastRatio(hex, WHITE) >= 4.5;
+  const primary = keepSeed
+    ? hex.toLowerCase()
+    : fitLightness(hue, controlled, start, dark ? darkReference(hue, saturation) : WHITE, dark);
+  const primaryLightness = toHsl(hexToRgb(primary))[2];
+  return {
+    primary,
+    hover: hslHex(hue, keepSeed ? saturation : controlled, primaryLightness + (dark ? 0.055 : -0.048)),
+    softFg: fitLightness(hue, controlled * 0.78, dark ? 0.8 : 0.31, dark ? '#63596d' : '#b9aebf', dark),
+  };
+}
+
+/** 背景无主色时使用品牌蓝控件和中性面板。 */
+export function backgroundPalette(hex: string | null, dark: boolean) {
+  const seed = hex ?? '#2563eb';
+  const accent = accentTokens(seed, dark);
+  const [hue, saturation] = toHsl(hexToRgb(seed));
+  const chart = hexToRgb(accent.primary);
+  const heatBase = hexToRgb(dark ? '#302938' : '#eee9f1');
+  return {
+    ...accent,
+    ...surfaceTints(hue, hex === null ? 0 : saturation, dark),
+    chart1: accent.primary,
+    chartAreaFrom: `rgba(${chart.join(', ')}, 0.40)`,
+    chartAreaTo: `rgba(${chart.join(', ')}, 0.04)`,
+    heat: [0.05, 0.25, 0.46, 0.72, 1].map((amount) => {
+      const bg = rgbToHex(mixRgb(heatBase, chart, amount));
+      const fg = contrastRatio(bg, DARK_INK) >= 4.5 ? DARK_INK : contrastRatio(bg, WHITE) >= 4.5 ? WHITE : '#000000';
+      return { bg, fg };
+    }),
   };
 }
 

@@ -3,250 +3,1498 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>XTodoY · 方案对比：背景图下的配色（#47）</title>
-  <link rel="stylesheet" href="styles.css">
+  <title>XTodoY · 背景配色方案对比（#47）</title>
   <style>
-    body { background: var(--background); color: var(--foreground); }
-    .wrap { max-width: 1340px; margin: 0 auto; padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); }
-    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--border); position: sticky; top: 8px; z-index: 10; box-shadow: var(--shadow-sm); }
-    .bar h1 { margin: 0 auto 0 0; font-size: var(--text-lg); }
-    .bar label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); color: var(--foreground-muted); }
-    .presets { display: flex; gap: 8px; flex-wrap: wrap; }
-    .presets button { width: 56px; height: 34px; border-radius: 6px; border: 1px solid var(--border); background-size: cover; background-position: center; cursor: pointer; }
-    .presets button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
-    .presets .up { display: grid; place-items: center; background: var(--surface-sunken); border-style: dashed; font-size: 16px; color: var(--foreground-muted); }
-    .note { margin: 0; font-size: var(--text-sm); color: var(--foreground-muted); line-height: 1.7; }
-    section.block { border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--border); overflow: hidden; }
-    .variant { display: grid; grid-template-columns: 250px 1fr; gap: var(--space-5); padding: var(--space-5) var(--space-6); border-top: 1px solid var(--border); }
-    .variant:first-child { border-top: 0; }
-    .variant h3 { margin: 0 0 6px; font-size: var(--text-base); display: flex; align-items: center; gap: 8px; }
-    .variant h3 .tag { padding: 1px 8px; border-radius: var(--radius-full); background: var(--primary); color: var(--primary-foreground); font-size: var(--text-xs); }
-    .variant .desc { margin: 0 0 8px; font-size: var(--text-sm); color: var(--foreground-muted); line-height: 1.7; }
-    .variant ul.pc { margin: 0; padding-left: 16px; font-size: var(--text-xs); color: var(--foreground-muted); line-height: 1.8; }
-    .variant ul.pc li.p::marker { content: '＋ '; color: var(--success); }
-    .variant ul.pc li.c::marker { content: '－ '; color: var(--accent); }
-    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; border: 1px solid rgba(127,127,127,.4); }
+    body { margin: 0; }
+    .comparison {
+      max-width: 960px;
+      margin: 0 auto;
+      padding-block: 8px 16px;
+      color: var(--foreground, #0f172a);
+      font: 13px/1.4 var(--font-sans, "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif);
+      --host-muted: var(--muted-foreground, #64748b);
+      --host-border: var(--border, rgba(127,127,127,0.22));
+      --host-card: var(--card, rgba(127,127,127,0.06));
+      --host-radius: var(--radius, 10px);
+    }
+    .comparison *, .comparison *::before, .comparison *::after { box-sizing: border-box; }
+    .comparison [hidden] { display: none !important; }
+    .comparison button, .comparison input { font: inherit; }
+    .comparison button {
+      margin: 0; padding: 0; color: inherit; border: 1px solid transparent;
+      border-radius: 0; background: transparent; cursor: pointer;
+    }
+    .comparison button:focus-visible { outline: 2px solid var(--focus, currentColor); outline-offset: 2px; }
+    .comparison svg { display: block; flex: none; }
+    .comparison .icon { width: 14px; height: 14px; }
+    .comparison .controls { display: grid; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--host-border); }
+    .comparison .control-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; }
+    .comparison .control-group { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .comparison .control-label { color: var(--host-muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .comparison .host-seg {
+      display: inline-flex; gap: 2px; padding: 2px; min-width: 0;
+      border: 1px solid var(--host-border); border-radius: var(--host-radius); background: var(--host-card);
+    }
+    .comparison .host-seg button {
+      min-height: 23px; padding-inline: 7px; border-radius: calc(var(--host-radius) - 3px);
+      font-size: 11px; white-space: nowrap;
+    }
+    .comparison .host-seg button:hover, .comparison .upload:hover { background: var(--host-card); border-color: var(--host-border); }
+    .comparison .host-seg button[aria-pressed="true"] {
+      background: color-mix(in srgb, currentColor 11%, transparent);
+      border-color: var(--host-border); font-weight: 700;
+    }
+    .comparison .wall-options { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+    .comparison .wall-button {
+      position: relative; display: grid; place-items: end center; overflow: hidden; isolation: isolate;
+      width: 43px; height: 33px; border: 1px solid var(--thumb-border, var(--host-border)); border-radius: 6px;
+      background: var(--thumb-img, none) center / cover; font-size: 10px;
+    }
+    .comparison .wall-button .thumb-name {
+      display: block; width: 100%; text-align: center; line-height: 14px;
+      background: #15131bc9; color: white;
+    }
+    .comparison .wall-button[data-bg="none"] { place-items: center; background: var(--thumb-empty, var(--host-card)); }
+    .comparison .wall-button[data-bg="none"] .thumb-name { background: transparent; color: inherit; }
+    .comparison .wall-button:hover { border-color: var(--thumb-ring, currentColor); }
+    .comparison .wall-button[aria-pressed="true"] {
+      border-color: var(--thumb-ring, currentColor);
+      box-shadow: 0 0 0 1px var(--thumb-gap, var(--host-card)), 0 0 0 2px var(--thumb-ring, currentColor);
+    }
+    .comparison .wall-button[aria-pressed="true"]::before {
+      content: ''; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px;
+      border-radius: 50%; background: var(--thumb-ring, currentColor); box-shadow: 0 0 0 1px var(--thumb-gap, var(--host-card));
+    }
+    .comparison .upload {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 33px; padding-inline: 6px;
+      border: 1px dashed var(--host-border); border-radius: 6px; font-size: 11px; white-space: nowrap;
+    }
+    .comparison .upload-status { margin: 0; font-size: 11px; color: var(--host-muted); }
+    .comparison .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
 
-    /* ---------- 迷你主窗口（变量在 .app 上按方案覆盖） ---------- */
-    .app { position: relative; height: 430px; border-radius: 10px; overflow: hidden; display: grid; grid-template-rows: 38px 1fr; isolation: isolate; color: var(--foreground); background: var(--background); border: 1px solid var(--border); font-size: 13px; }
-    .app .bgl { position: absolute; inset: -12px; z-index: -1; background: var(--bg-img) center / cover; filter: blur(6px); }
-    .app .bgl::after { content: ''; position: absolute; inset: 0; background: var(--background); opacity: .1; }
-    .t-bar { display: grid; grid-template-columns: 180px 1fr 120px; align-items: center; background: color-mix(in srgb, var(--surface-sunken) var(--panel), transparent); border-bottom: 1px solid var(--border); }
-    .t-bar b { padding-left: 14px; font-size: 13px; display: flex; gap: 6px; align-items: center; }
-    .t-bar b i { width: 16px; height: 16px; border-radius: 4px; background: var(--primary); display: inline-block; }
-    .t-search { height: 26px; border-radius: 6px; background: var(--control-bg); border: 1px solid var(--border); display: flex; align-items: center; padding: 0 10px; color: var(--foreground-subtle); font-size: 12px; max-width: 360px; justify-self: center; width: 100%; }
-    .t-win { justify-self: end; display: flex; height: 100%; }
-    .t-win span { width: 40px; display: grid; place-items: center; color: var(--foreground-muted); }
-    .t-body { display: grid; grid-template-columns: 180px 1fr; min-height: 0; }
-    .t-side { background: color-mix(in srgb, var(--surface-sunken) var(--panel), transparent); border-right: 1px solid var(--border); padding: 8px; display: flex; flex-direction: column; gap: 2px; }
-    .t-side .it { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 6px; color: var(--foreground); }
-    .t-side .it em { font-style: normal; color: var(--foreground-subtle); font-size: 12px; }
-    .t-side .it.hover { background: var(--surface-hover); }
-    .t-side .it.on { background: var(--surface-selected); color: var(--primary-soft-foreground); font-weight: 600; }
-    .t-side .grp { margin: 10px 10px 4px; font-size: 11px; color: var(--foreground-subtle); }
-    .t-side .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); display: inline-block; margin-right: 8px; }
-    .t-main { background: color-mix(in srgb, var(--surface) var(--panel), transparent); padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden; }
-    .t-hd { display: flex; align-items: center; gap: 10px; }
-    .t-hd h4 { margin: 0 auto 0 0; font-size: 18px; }
-    .t-seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 6px; background: var(--control-bg); border: 1px solid var(--border); }
-    .t-seg span { padding: 3px 10px; border-radius: 4px; color: var(--foreground-muted); font-size: 12px; }
-    .t-seg span.on { background: var(--seg-on); color: var(--foreground); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
-    .t-btn { height: 28px; padding: 0 12px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--control-bg); display: inline-flex; align-items: center; font-size: 12px; color: var(--foreground); }
-    .t-btn.pri { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); font-weight: 600; }
-    .t-qa { height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--control-bg); display: flex; align-items: center; padding: 0 12px; color: var(--foreground-subtle); font-size: 12px; }
-    .t-row { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 8px; border-radius: 6px; border-bottom: 1px solid var(--border); }
-    .t-row.hover { background: var(--surface-hover); }
-    .t-row.sel { background: var(--surface-selected); }
-    .t-row i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--control-border); flex: none; display: grid; place-items: center; }
-    .t-row i.done { background: var(--primary); border-color: var(--primary); }
-    .t-row i.done::after { content: ''; width: 6px; height: 3px; border-left: 2px solid var(--primary-foreground); border-bottom: 2px solid var(--primary-foreground); transform: rotate(-45deg) translate(1px, -1px); }
-    .t-row.done span { color: var(--foreground-subtle); text-decoration: line-through; }
-    .t-row .chip { margin-left: auto; padding: 1px 8px; border-radius: 99px; background: var(--primary-soft); color: var(--primary-soft-foreground); font-size: 11px; }
-    .t-ctl { display: flex; align-items: center; gap: 14px; padding-top: 4px; }
-    .t-sw { width: 34px; height: 18px; border-radius: 9px; background: var(--primary); position: relative; }
-    .t-sw::after { content: ''; position: absolute; right: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
-    .t-range { flex: 1; max-width: 200px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--primary) 60%, var(--control-track) 60%); position: relative; }
-    .t-range::after { content: ''; position: absolute; left: 60%; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--primary); transform: translate(-50%, -50%); }
-    .t-thumb { width: 46px; height: 28px; border-radius: 5px; background: var(--control-bg); border: 1px solid var(--border); }
-    .t-thumb.on { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--primary); }
-    .t-legend { font-size: 11px; color: var(--foreground-subtle); }
+    .comparison .variants { display: grid; gap: 16px; margin-top: 13px; }
+    .comparison .variant { min-width: 0; }
+    .comparison .variant-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px 12px;
+      min-height: 46px; padding-bottom: 8px;
+    }
+    .comparison .variant-name { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 8px; }
+    .comparison .variant-badge {
+      display: grid; place-items: center; flex: none; width: 23px; height: 23px;
+      border: 1px solid var(--host-border); border-radius: calc(var(--host-radius) - 3px);
+      background: var(--host-card); font-weight: 750; font-size: 12px;
+    }
+    .comparison .variant-name h2 { margin: 0; font-size: 16px; font-weight: 720; letter-spacing: -.025em; line-height: 1.35; }
+    .comparison .features { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; }
+    .comparison .features li {
+      padding: 1px 5px; border: 1px solid var(--host-border); border-radius: 20px;
+      background: var(--host-card); color: var(--host-muted); font-size: 10px; white-space: nowrap;
+    }
+    .comparison .variant-desc { margin: 3px 0 0 31px; color: var(--host-muted); font-size: 11px; }
+    .comparison .variant-tools { display: grid; justify-items: end; gap: 4px; flex: none; }
+    .comparison .accent-row { display: flex; align-items: center; gap: 7px; }
+    .comparison .accent-value {
+      display: inline-flex; align-items: center; gap: 5px; color: var(--host-muted);
+      font: 11px/1.3 ui-monospace, Consolas, monospace; text-transform: uppercase; white-space: nowrap;
+    }
+    .comparison .accent-chip, .comparison .candidate::before {
+      width: 12px; height: 12px; background: var(--chip); border: 1px solid rgba(127,127,127,.45);
+    }
+    .comparison .accent-chip { border-radius: 3px; }
+    .comparison .candidates { display: flex; align-items: center; gap: 2px; }
+    .comparison .candidate {
+      display: grid; place-items: center; width: 18px; height: 20px; border-radius: 50%;
+    }
+    .comparison .candidate::before { content: ''; border-radius: 50%; }
+    .comparison .candidate:hover, .comparison .candidate[aria-pressed="true"] { border-color: currentColor; }
+    .comparison .candidate[aria-pressed="true"]::before { width: 10px; height: 10px; }
+    .comparison .auto-toggle {
+      display: inline-flex; align-items: center; gap: 5px; min-height: 20px; padding: 0 3px;
+      border-radius: 5px; font-size: 10px; white-space: nowrap; color: var(--host-muted);
+    }
+    .comparison .auto-toggle:hover { background: var(--host-card); }
+    .comparison .auto-track {
+      width: 22px; height: 12px; padding: 2px; border-radius: 20px; background: var(--host-border);
+    }
+    .comparison .auto-track::before {
+      content: ''; display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--foreground, #0f172a);
+    }
+    .comparison .auto-toggle[aria-checked="true"] .auto-track {
+      background: var(--auto-accent); display: flex; justify-content: end;
+    }
+    .comparison .auto-toggle[aria-checked="true"] .auto-track::before { background: var(--auto-fg); }
+    .comparison .auto-mode { font-weight: 700; color: var(--foreground, #0f172a); }
+
+    /* Common window anatomy and semantic control defaults. */
+    .comparison .demo {
+      --ink: #23212b;
+      --muted-base: #504958;
+      --dim: var(--muted-base);
+      --tone-muted: color-mix(in srgb, var(--muted-base) 88%, var(--primary));
+      --line: rgb(31 24 41 / .13);
+      --edge: rgb(31 24 41 / .21);
+      --window-edge: rgb(35 30 46 / .21);
+      --rim: rgb(255 255 255 / .72);
+      --clear-hover: rgb(30 26 39 / .065);
+      --clear-selected: rgb(31 23 45 / .085);
+      --wall-scrim: rgb(255 255 255 / .23);
+      --wall-blur: 3px;
+      --panel-solid: color-mix(in srgb, var(--primary) 4%, #fff);
+      --sunken-solid: color-mix(in srgb, var(--primary) 5%, #f1f0f3);
+      --card-fill: rgb(255 255 255 / .26);
+      --field-fill: rgb(255 255 255 / .52);
+      --groove: rgb(30 24 42 / .08);
+      --glass-plate: rgb(255 255 255 / .74);
+      --glass-hover: rgb(255 255 255 / .94);
+      --float-fill: #fff;
+      --float-shadow: 0 1px 4px rgb(23 16 33 / .16), inset 0 1px 0 var(--rim);
+      --glow-edge: color-mix(in srgb, var(--primary) 62%, transparent);
+      --glow: color-mix(in srgb, var(--primary) 24%, transparent);
+      --mist: color-mix(in srgb, var(--primary) 11%, transparent);
+      --mist-hover: color-mix(in srgb, var(--primary) 18%, transparent);
+      --control-fill: var(--glass-plate);
+      --control-edge: var(--line);
+      --control-shadow: inset 0 1px 0 var(--rim);
+      --control-hover: var(--glass-hover);
+      --control-hover-edge: var(--edge);
+      --control-hover-shadow: 0 2px 5px rgb(22 17 32 / .15), inset 0 1px 0 var(--rim);
+      --control-lift: -1px;
+      --primary-fill: var(--primary);
+      --primary-over: var(--primary-hover);
+      --primary-shadow: none;
+      --seg-fill: var(--float-fill);
+      --seg-edge: transparent;
+      --seg-ink: var(--primary-soft-fg);
+      --seg-shadow: var(--float-shadow);
+      --item-fill: var(--clear-selected);
+      --item-hover: var(--clear-hover);
+      --item-edge: transparent;
+      --item-hover-edge: transparent;
+      --item-ink: var(--ink);
+      --item-mark: var(--primary-soft-fg);
+      --item-radius: 6px;
+      --item-shadow: none;
+      --menu-fill: var(--panel-solid);
+      --focus: var(--primary);
+      --thumb-border: var(--line);
+      --thumb-ring: var(--primary);
+      --thumb-gap: var(--panel-solid);
+      --thumb-empty: var(--field-fill);
+      --side-size: 144px;
+      --panel-opacity: var(--panel);
+      --side-opacity: min(100%, calc(var(--panel-opacity) + 5%));
+      position: relative; isolation: isolate;
+      display: grid; grid-template-rows: 36px minmax(0, 1fr);
+      height: 310px; overflow: hidden;
+      border: 1px solid var(--window-edge); border-radius: 12px;
+      background: var(--sunken-solid); color: var(--ink);
+      box-shadow: 0 4px 14px rgb(22 18 35 / .12), 0 1px 3px rgb(22 18 35 / .09);
+      font-size: 12px;
+    }
+    .comparison .demo[data-mode="dark"] {
+      --ink: #fcf9fe;
+      --muted-base: #ded6e4;
+      --line: rgb(255 255 255 / .13);
+      --edge: rgb(255 255 255 / .23);
+      --window-edge: rgb(255 255 255 / .21);
+      --rim: rgb(255 255 255 / .17);
+      --clear-hover: rgb(255 255 255 / .10);
+      --clear-selected: rgb(255 255 255 / .14);
+      --wall-scrim: rgb(12 10 16 / .65);
+      --panel-solid: color-mix(in srgb, var(--primary) 5%, #16171d);
+      --sunken-solid: color-mix(in srgb, var(--primary) 6%, #131419);
+      --card-fill: rgb(255 255 255 / .045);
+      --field-fill: rgb(13 10 17 / .25);
+      --groove: rgb(11 8 16 / .34);
+      --glass-plate: rgb(255 255 255 / .10);
+      --glass-hover: rgb(255 255 255 / .18);
+      --float-fill: rgb(255 255 255 / .20);
+      --float-shadow: 0 1px 4px rgb(0 0 0 / .26), inset 0 1px 0 var(--rim);
+      --mist: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mist-hover: color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+    .comparison .demo[data-variant="b"] {
+      --panel-solid: color-mix(in srgb, var(--tint-surface) 9%, #fff);
+      --sunken-solid: color-mix(in srgb, var(--tint-sunken) 15%, #faf8fc);
+      --line: color-mix(in srgb, var(--primary) 23%, transparent);
+      --edge: color-mix(in srgb, var(--primary) 40%, transparent);
+      --dim: var(--tone-muted);
+      --wall-blur: 5px;
+      --card-fill: var(--mist);
+      --field-fill: color-mix(in srgb, var(--primary) 7%, var(--glass-plate));
+      --groove: var(--mist);
+      --control-fill: var(--mist);
+      --control-hover: var(--mist-hover);
+      --control-hover-edge: var(--glow-edge);
+      --control-shadow: none;
+      --control-hover-shadow: none;
+      --control-lift: 0px;
+      --seg-fill: var(--primary-soft);
+      --seg-shadow: none;
+      --item-fill: var(--primary-soft);
+      --item-hover: var(--mist);
+      --item-ink: var(--primary-soft-fg);
+      --item-radius: 14px;
+    }
+    .comparison .demo[data-variant="b"][data-mode="dark"] {
+      --panel-solid: color-mix(in srgb, var(--tint-surface) 14%, #15141a);
+      --sunken-solid: color-mix(in srgb, var(--tint-sunken) 20%, #15141a);
+      --wall-scrim: color-mix(in srgb, var(--sunken-solid) 75%, transparent);
+    }
+    .comparison .demo[data-variant="c"] {
+      --panel-opacity: calc(var(--panel) - 8%);
+      --window-edge: var(--rim);
+      --wall-blur: 1px;
+      --control-fill: var(--card-fill);
+      --control-edge: var(--edge);
+      --control-hover: var(--mist);
+      --control-hover-edge: var(--glow-edge);
+      --control-hover-shadow: inset 0 1px 0 var(--rim), 0 0 9px var(--glow);
+      --control-lift: 0px;
+      --primary-fill: linear-gradient(to bottom, var(--primary-hover), var(--primary));
+      --primary-over: linear-gradient(to bottom, var(--primary), var(--primary-hover));
+      --primary-shadow: 0 2px 9px var(--glow), inset 0 1px 0 var(--rim);
+      --seg-fill: linear-gradient(to bottom, var(--mist-hover), var(--mist));
+      --seg-edge: var(--glow-edge);
+      --seg-shadow: inset 0 1px 0 var(--rim), 0 0 8px var(--glow);
+      --item-fill: linear-gradient(100deg, var(--mist-hover), var(--mist) 55%, var(--card-fill));
+      --item-edge: var(--glow-edge);
+      --item-hover: var(--card-fill);
+      --item-hover-edge: var(--rim);
+      --item-shadow: inset 0 1px 0 var(--rim);
+    }
+    .comparison .demo[data-variant="c"][data-mode="dark"] {
+      --wall-scrim: rgb(22 15 30 / .55);
+      --rim: rgb(255 255 255 / .27);
+      --field-fill: rgb(21 15 27 / .33);
+      --card-fill: rgb(255 255 255 / .065);
+    }
+    .comparison .demo[data-variant="d"] {
+      --panel-solid: color-mix(in srgb, var(--primary) 2%, #fff);
+      --sunken-solid: color-mix(in srgb, var(--primary) 6%, #f5f4f5);
+      --line: transparent;
+      --edge: transparent;
+      --card-fill: rgb(255 255 255 / .43);
+      --groove: var(--clear-selected);
+      --wall-scrim: rgb(255 255 255 / .3);
+      --control-fill: var(--clear-hover);
+      --thumb-empty: var(--clear-hover);
+      --control-hover: var(--mist);
+      --control-shadow: none;
+      --control-hover-shadow: none;
+      --control-lift: 0px;
+      --seg-fill: var(--primary);
+      --seg-ink: var(--primary-fg);
+      --seg-shadow: none;
+      --item-fill: var(--primary);
+      --item-hover: var(--mist);
+      --item-ink: var(--primary-fg);
+      --item-mark: var(--primary-fg);
+      --item-radius: 20px;
+    }
+    .comparison .demo[data-variant="d"][data-mode="dark"] {
+      --panel-solid: color-mix(in srgb, var(--primary) 4%, #121217);
+      --sunken-solid: color-mix(in srgb, var(--primary) 6%, #0e0e12);
+      --card-fill: rgb(255 255 255 / .068);
+      --wall-scrim: rgb(10 9 13 / .7);
+    }
+    .comparison .demo[data-wall="none"] { --panel-opacity: 100%; }
+    .comparison .wallpaper {
+      position: absolute; inset: -8px; z-index: -1; pointer-events: none;
+      background: var(--wall-img, none) center / cover; filter: blur(var(--wall-blur));
+    }
+    .comparison .wallpaper::after { content: ''; position: absolute; inset: 0; background: var(--wall-scrim); }
+    .comparison .demo[data-wall="none"] .wallpaper { display: none; }
+    .comparison .titlebar, .comparison .sidebar {
+      background: color-mix(in srgb, var(--sunken-solid) var(--side-opacity), transparent);
+    }
+    .comparison .titlebar {
+      display: grid; grid-template-columns: var(--side-size) minmax(0, 1fr) auto; align-items: center;
+      min-width: 0; border-bottom: 1px solid var(--line);
+    }
+    .comparison .demo[data-variant="c"] .titlebar { box-shadow: inset 0 1px 0 var(--rim), inset 0 -1px 0 var(--rim); }
+    .comparison .brand { display: flex; align-items: center; gap: 6px; padding-left: 11px; font-weight: 700; white-space: nowrap; }
+    .comparison .brand svg { width: 18px; height: 18px; }
+    .comparison .field {
+      display: flex; align-items: center; gap: 6px; min-width: 0; height: 28px; padding: 0 8px;
+      border: 1px solid var(--line); border-radius: 6px; background: var(--field-fill); color: var(--dim);
+    }
+    .comparison .field:focus-within, .comparison .field.is-focus-preview {
+      border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary), 0 0 8px var(--glow);
+    }
+    .comparison .field input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; color: var(--ink); background: transparent; }
+    .comparison .field input::placeholder { color: var(--dim); opacity: 1; }
+    .comparison .title-search { justify-self: center; width: min(88%, 370px); height: 24px; }
+    .comparison .title-search input::-webkit-search-cancel-button { appearance: none; }
+    .comparison .win-controls { align-self: stretch; display: flex; }
+    .comparison .win-controls button { display: grid; place-items: center; width: 34px; border: 0; color: var(--dim); }
+    .comparison .win-controls button .icon { width: 13px; height: 13px; }
+    .comparison .win-controls button:hover { background: var(--clear-hover); color: var(--ink); }
+    .comparison .win-controls button:last-child:hover { background: #c42b1c; color: #fff; }
+    .comparison .feedback {
+      position: absolute; z-index: 4; top: 40px; right: 6px; margin: 0; padding: 5px 8px;
+      border: 1px solid var(--edge); border-radius: 6px; background: var(--menu-fill); color: var(--ink);
+      box-shadow: 0 3px 12px rgb(18 14 29 / .2); pointer-events: none;
+    }
+
+    .comparison .app-body { display: grid; grid-template-columns: var(--side-size) minmax(0, 1fr); min-height: 0; }
+    .comparison .sidebar { display: flex; flex-direction: column; padding: 6px 7px; border-right: 1px solid var(--line); }
+    .comparison .demo[data-variant="c"] .sidebar { box-shadow: inset -1px 0 0 var(--rim); }
+    .comparison .nav-group { display: grid; gap: 1px; }
+    .comparison .nav-caption {
+      display: flex; align-items: center; gap: 5px; margin: 6px 6px 2px;
+      color: var(--dim); font-size: 10px; font-weight: 600;
+    }
+    .comparison .nav-caption .icon { width: 11px; height: 11px; }
+    .comparison .nav-foot { margin-top: auto; padding-top: 4px; border-top: 1px solid var(--line); }
+    .comparison .nav-button, .comparison .todo { position: relative; border-radius: var(--item-radius); }
+    .comparison .nav-button {
+      display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0; min-height: 23px;
+      padding-inline: 7px; text-align: left; color: var(--dim); white-space: nowrap;
+    }
+    .comparison .nav-button:hover, .comparison .nav-button.is-hover-preview,
+    .comparison .todo:hover, .comparison .todo.is-hover-preview {
+      color: var(--ink); background: var(--item-hover); border-color: var(--item-hover-edge);
+    }
+    .comparison .nav-button[aria-current="page"], .comparison .todo[data-selected="true"] {
+      color: var(--item-ink); background: var(--item-fill); border-color: var(--item-edge);
+      box-shadow: var(--item-shadow); font-weight: 650;
+    }
+    .comparison .nav-button[aria-current="page"] .icon, .comparison .nav-button[aria-current="page"] .count { color: var(--item-mark); }
+    .comparison .demo[data-variant="a"] :is(.nav-button[aria-current="page"], .todo[data-selected="true"])::before {
+      content: ''; position: absolute; inset-block: 4px; left: 0; width: 3px;
+      border-radius: 3px; background: var(--primary);
+    }
+    .comparison .count {
+      margin-left: auto; padding: 0 5px; border-radius: 14px; background: var(--clear-hover); font-size: 10px; line-height: 15px;
+    }
+    .comparison .tag-dot { width: 7px; height: 7px; margin: 0 3px; flex: none; border-radius: 50%; background: var(--tag-color); }
+
+    .comparison .main-panel {
+      min-width: 0; overflow: auto; padding: 10px 12px;
+      background: color-mix(in srgb, var(--panel-solid) var(--panel-opacity), transparent);
+    }
+    .comparison .demo[data-variant="c"] .main-panel {
+      box-shadow: inset 0 1px 0 var(--rim), inset -1px -1px 0 var(--rim), inset 0 18px 30px -25px var(--rim);
+    }
+    .comparison .view { display: grid; gap: 8px; }
+    .comparison .view-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; min-height: 27px; }
+    .comparison .view-head h3 { margin: 0; font-size: 16px; line-height: 1.2; font-weight: 720; letter-spacing: -.02em; }
+    .comparison .dropdown { position: relative; min-width: 0; }
+    .comparison .dropdown .trigger-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .comparison .dropdown .icon { width: 12px; height: 12px; }
+
+    .comparison .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 27px; max-width: 100%; padding: 0 8px; border-radius: 6px; white-space: nowrap;
+      background: var(--control-fill); border-color: var(--control-edge); box-shadow: var(--control-shadow);
+      transition: box-shadow .14s, transform .14s;
+    }
+    .comparison .button:hover, .comparison .button.is-hover-preview, .comparison .button[aria-expanded="true"] {
+      background: var(--control-hover); border-color: var(--control-hover-edge);
+      box-shadow: var(--control-hover-shadow); transform: translateY(var(--control-lift));
+    }
+    .comparison .button:active { transform: translateY(1px); }
+    .comparison .button.primary {
+      background: var(--primary-fill); color: var(--primary-fg); border-color: var(--primary);
+      box-shadow: var(--primary-shadow); font-weight: 650;
+    }
+    .comparison .button.primary:hover { background: var(--primary-over); border-color: var(--primary-hover); }
+
+    .comparison .menu {
+      position: absolute; z-index: 3; inset: calc(100% + 4px) 0 auto auto;
+      min-width: min(175px, 100%); width: max-content; max-width: 215px; padding: 4px; margin: 0;
+      border: 1px solid var(--edge); border-radius: 8px; background: var(--menu-fill);
+      box-shadow: 0 8px 24px rgb(18 14 29 / .23);
+    }
+    .comparison .menu-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 26px;
+      padding: 3px 7px; border-radius: 5px; text-align: left; white-space: nowrap;
+    }
+    .comparison .menu-item[aria-checked="true"] { background: var(--seg-fill); color: var(--seg-ink); border-color: var(--seg-edge); font-weight: 650; }
+    .comparison .menu-item .icon { visibility: hidden; }
+    .comparison .menu-item[aria-checked="true"] .icon { visibility: visible; }
+    .comparison .menu-item:not([aria-checked="true"]):is(:hover, .is-hover-preview, :focus-visible) {
+      background: var(--item-hover); border-color: var(--item-hover-edge);
+    }
+
+    .comparison .settings-card { border: 1px solid var(--line); border-radius: 9px; background: var(--card-fill); }
+    .comparison .setting {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 4px 10px; min-height: 47px; padding: 7px 9px;
+    }
+    .comparison .setting + .setting { border-top: 1px solid var(--line); }
+    .comparison .setting-name { font-weight: 640; white-space: nowrap; }
+    .comparison .setting .wall-button { width: 37px; height: 30px; }
+    .comparison .setting .wall-options { justify-content: flex-end; }
+    .comparison .setting .upload { min-height: 30px; padding: 0 6px; border-color: var(--edge); }
+    .comparison .demo[data-variant="d"] .setting .upload { background: var(--control-fill); }
+    .comparison .setting .upload:hover { background: var(--control-hover); border-color: var(--control-hover-edge); }
+    .comparison .seg {
+      display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--line);
+      border-radius: 7px; background: var(--groove);
+    }
+    .comparison .seg button {
+      display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 23px;
+      padding: 0 7px; border-radius: 5px; color: var(--dim); font-size: 11px; white-space: nowrap;
+    }
+    .comparison .seg .icon { width: 12px; height: 12px; }
+    .comparison .seg button:not([aria-pressed="true"]):is(:hover, .is-hover-preview) { background: var(--item-hover); color: var(--ink); }
+    .comparison .seg button[aria-pressed="true"] {
+      color: var(--seg-ink); background: var(--seg-fill); border-color: var(--seg-edge); box-shadow: var(--seg-shadow); font-weight: 650;
+    }
+    .comparison .demo[data-variant="b"] .seg,
+    .comparison .demo[data-variant="d"] .seg,
+    .comparison .demo[data-variant="b"] .seg button,
+    .comparison .demo[data-variant="d"] .seg button,
+    .comparison .demo[data-variant="d"] .menu-item { border-radius: 20px; }
+    .comparison .setting-controls, .comparison .switch-group { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+    .comparison .switch-group { gap: 4px 8px; color: var(--dim); font-size: 11px; }
+    .comparison .switch-wrap { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .comparison .switch {
+      position: relative; width: 29px; height: 16px; border-radius: 14px;
+      border: 1px solid var(--edge); background: var(--groove);
+    }
+    .comparison .switch::after {
+      content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px;
+      border-radius: 50%; background: var(--dim); transition: transform .15s;
+    }
+    .comparison .switch[aria-checked="true"] { background: var(--primary); border-color: var(--primary); }
+    .comparison .switch[aria-checked="true"]::after { transform: translateX(13px); background: var(--primary-fg); }
+    .comparison .switch[aria-checked="true"]:hover { background: var(--primary-hover); }
+    .comparison .switch[aria-checked="false"]:hover { background: var(--item-hover); border-color: var(--glow-edge); }
+
+    .comparison .range-controls { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .comparison .range-controls output { color: var(--dim); min-width: 32px; text-align: end; font-variant-numeric: tabular-nums; }
+    .comparison .range {
+      appearance: none; width: clamp(90px, 24vw, 200px); height: 22px; margin: 0; padding: 0;
+      background: transparent; accent-color: var(--primary); cursor: pointer;
+      --range-fill: linear-gradient(to right, var(--primary) var(--range-position), var(--primary-soft) var(--range-position));
+    }
+    .comparison .range:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; border-radius: 6px; }
+    .comparison .range::-webkit-slider-runnable-track { height: 5px; border-radius: 8px; background: var(--range-fill); }
+    .comparison .range::-moz-range-track { height: 5px; border-radius: 8px; background: var(--range-fill); }
+    .comparison .range::-webkit-slider-thumb {
+      appearance: none; width: 14px; height: 14px; margin-top: -4.5px;
+      border: 2px solid var(--primary-fg); border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 1px var(--primary);
+    }
+    .comparison .range::-moz-range-thumb {
+      width: 11px; height: 11px; border: 2px solid var(--primary-fg); border-radius: 50%;
+      background: var(--primary); box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .comparison .todo-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    .comparison .quick-input { flex: 1 1 125px; }
+    .comparison .todo-list { display: grid; gap: 2px; list-style: none; padding: 0; margin: 0; }
+    .comparison .todo {
+      display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 7px; border: 1px solid transparent;
+      border-bottom-color: var(--line);
+    }
+    .comparison .todo-title {
+      display: flex; align-items: center; gap: 5px; flex: 1; min-width: 0; min-height: 30px; text-align: left;
+      overflow: hidden;
+    }
+    .comparison .todo-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .comparison .todo.is-done .todo-title { text-decoration: line-through; }
+    .comparison .todo-check {
+      display: grid; place-items: center; flex: none; width: 17px; height: 17px;
+      border: 1px solid var(--item-mark); border-radius: 50%;
+    }
+    .comparison .todo-check .icon { width: 11px; height: 11px; visibility: hidden; }
+    .comparison .todo-check[aria-pressed="true"] { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .comparison .todo-check[aria-pressed="true"] .icon { visibility: visible; }
+    .comparison .demo[data-variant="d"] .todo[data-selected="true"] .todo-check[aria-pressed="true"] {
+      background: var(--primary-fg); color: var(--primary); border-color: var(--primary-fg);
+    }
+    .comparison .todo-tag {
+      flex: none; padding: 1px 6px; font-size: 10px; border-radius: 20px;
+      background: var(--primary-soft); color: var(--primary-soft-fg);
+    }
+    .comparison .todo time { flex: none; min-width: 34px; text-align: end; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .comparison .empty-todos { margin: 4px 0; color: var(--dim); }
+
+    .comparison .stats-data { display: grid; gap: 6px; }
+    .comparison .stats-summary { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; }
+    .comparison .metric, .comparison .chart-card {
+      min-width: 0; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-fill);
+    }
+    .comparison .metric:first-child { background: linear-gradient(120deg, var(--primary-soft), var(--card-fill)); }
+    .comparison .metric-label { color: var(--dim); font-size: 10px; }
+    .comparison .metric-value { margin-top: 1px; font-size: 19px; font-weight: 710; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .comparison .metric:first-child .metric-value { color: var(--primary-soft-fg); }
+    .comparison .stats-charts { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 6px; }
+    .comparison .chart-card { margin: 0; }
+    .comparison .chart-caption { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-weight: 650; font-size: 11px; }
+    .comparison .chart-caption span { color: var(--dim); font-weight: 400; font-size: 10px; }
+    .comparison .area-chart { width: 100%; max-height: 80px; margin-top: 1px; }
+    .comparison .chart-axis { display: flex; justify-content: space-between; gap: 3px; color: var(--dim); font-size: 10px; }
+    .comparison .heatmap { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 8px; }
+    .comparison .heat-cell { height: 14px; border-radius: 3px; background: var(--cell); }
+    .comparison .heat-legend { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 5px; color: var(--dim); font-size: 10px; }
+    .comparison .heat-legend .heat-cell { width: 8px; height: 8px; }
+
+    @media (max-width: 660px) {
+      .comparison .variant-head { align-items: flex-start; }
+      .comparison .variant-desc { margin-left: 0; }
+    }
+    @media (max-width: 530px) {
+      .comparison .demo { --side-size: 43px; }
+      .comparison .brand { padding-left: 12px; }
+      .comparison .brand span, .comparison .nav-button .label, .comparison .nav-caption { display: none; }
+      .comparison .nav-button { justify-content: center; padding-inline: 0; }
+      .comparison .nav-button .count { position: absolute; top: -2px; right: -4px; padding: 0 2px; font-size: 8px; line-height: 11px; }
+      .comparison .sidebar { padding-inline: 5px; }
+      .comparison .sidebar .nav-group + .nav-group { margin-top: 5px; }
+      .comparison .main-panel { padding: 8px 7px; }
+      .comparison .setting { padding-inline: 6px; }
+      .comparison .setting .wall-button { width: 29px; }
+      .comparison .wall-button { width: 34px; }
+      .comparison .setting .wall-options { justify-content: flex-start; }
+      .comparison .features li { font-size: 9px; }
+    }
+    @media (max-width: 390px) {
+      .comparison .variant-head { flex-wrap: wrap; }
+      .comparison .variant-tools { justify-items: start; }
+      .comparison .stats-charts { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+      .comparison .chart-caption { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .comparison *, .comparison *::before, .comparison *::after { transition: none !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="bar">
-      <h1>#47 背景图下的配色 · 4 个方案</h1>
-      <div class="presets" id="presets"></div>
-      <input type="file" id="file" accept="image/*" hidden>
-      <label><input type="radio" name="th" value="light"> 浅色</label>
-      <label><input type="radio" name="th" value="dark" checked> 深色</label>
+  <main class="comparison" aria-label="XTodoY 背景配色方案对比">
+    <h1 class="sr-only">XTodoY 背景配色方案对比</h1>
+    <div class="controls" aria-label="全局预览控制">
+      <div class="control-row">
+        <div class="control-group">
+          <span class="control-label">背景</span>
+          <div class="wall-options" data-wall-options role="group" aria-label="全局背景"></div>
+        </div>
+        <div class="control-group">
+          <span class="control-label">外观</span>
+          <div class="host-seg" role="group" aria-label="全局外观主题">
+            <button type="button" data-global-mode="dark" aria-pressed="true">深色</button>
+            <button type="button" data-global-mode="light" aria-pressed="false">浅色</button>
+          </div>
+        </div>
+      </div>
+      <div class="control-row">
+        <div class="control-group">
+          <span class="control-label">界面</span>
+          <div class="host-seg" role="group" aria-label="预览界面">
+            <button type="button" data-scene="settings" aria-pressed="true">设置页（对照截图）</button>
+            <button type="button" data-scene="today" aria-pressed="false">待办列表</button>
+            <button type="button" data-scene="stats" aria-pressed="false">统计图表</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="control-label">面板</span>
+          <div class="host-seg" role="group" aria-label="面板不透明度">
+            <button type="button" data-panel="62" aria-pressed="false">通透 62%</button>
+            <button type="button" data-panel="72" aria-pressed="true">标准 72%</button>
+            <button type="button" data-panel="84" aria-pressed="false">厚实 84%</button>
+          </div>
+        </div>
+      </div>
+      <p class="upload-status" role="status" hidden></p>
+      <input id="background-file" type="file" accept="image/*" hidden>
     </div>
-    <p class="note">问题：选择背景后，侧边栏选中项、分段按钮、输入框、缩略图等仍是不透明的固定蓝色 / 深蓝色，和背景图的色调、明暗都不搭（截图中为深色主题 + 浅色"晨雾"）。下面每个窗口里：侧边栏"今天"为<b>选中</b>、"计划"为<b>悬停</b>；列表第二行为悬停、第三行为选中。切换上方的背景与主题，或上传一张自己的图片比较。</p>
-    <section class="block" id="variants"></section>
-  </div>
-
+    <div class="variants"></div>
+  </main>
   <script>
-    const svg = (body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'>${body}</svg>`)}")`;
-    // 与 src/shared/background.ts 相同的内置背景；accent 为该背景的主色（方案 B / C / D 使用），dark 为图片本身偏深
-    const PRESETS = [
-      { id: 'none', name: '无', accent: null, dark: null, img: 'none' },
-      { id: 'mist', name: '晨雾', accent: '#8b5cf6', dark: false, img: svg(`<defs><filter id='b'><feGaussianBlur stdDeviation='120'/></filter></defs><rect width='1600' height='1000' fill='#eef2ff'/><g filter='url(#b)'><circle cx='300' cy='250' r='380' fill='#c7d2fe'/><circle cx='1250' cy='200' r='420' fill='#fbcfe8'/><circle cx='900' cy='850' r='450' fill='#bae6fd'/><circle cx='200' cy='900' r='300' fill='#ddd6fe'/></g>`) },
-      { id: 'aurora', name: '极光', accent: '#10b981', dark: true, img: svg(`<defs><filter id='b'><feGaussianBlur stdDeviation='60'/></filter><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#020617'/><stop offset='1' stop-color='#0b1d3a'/></linearGradient></defs><rect width='1600' height='1000' fill='url(#s)'/><g filter='url(#b)' opacity='.85'><path d='M-100 520 C 300 300, 600 650, 1000 420 S 1600 300, 1800 450 L1800 620 C 1400 520, 1100 760, 700 640 S 100 560, -100 700Z' fill='#10b981'/><path d='M-100 380 C 400 200, 800 480, 1200 300 S 1700 260, 1800 320 L1800 420 C 1300 380, 900 600, 500 470 S 0 420,-100 500Z' fill='#6366f1'/></g>`) },
-      { id: 'hills', name: '远山', accent: '#2563eb', dark: false, img: svg(`<defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#dbeafe'/><stop offset='1' stop-color='#fef3c7'/></linearGradient></defs><rect width='1600' height='1000' fill='url(#s)'/><circle cx='1180' cy='360' r='90' fill='#fde68a' opacity='.9'/><path d='M0 640 L220 470 L420 590 L700 380 L980 560 L1220 430 L1600 600 V1000 H0Z' fill='#93c5fd' opacity='.7'/><path d='M0 760 L260 600 L520 720 L820 560 L1100 700 L1380 580 L1600 680 V1000 H0Z' fill='#60a5fa' opacity='.8'/><path d='M0 880 L300 760 L640 860 L960 740 L1300 850 L1600 780 V1000 H0Z' fill='#2563eb' opacity='.85'/>`) },
-      { id: 'waves', name: '海浪', accent: '#0891b2', dark: false, img: svg(`<rect width='1600' height='1000' fill='#ecfeff'/><g fill='none' stroke-width='3'>${[...Array(14)].map((_, i) => `<path d='M-50 ${180 + i * 60} C 300 ${120 + i * 60}, 500 ${260 + i * 60}, 800 ${180 + i * 60} S 1300 ${110 + i * 60}, 1650 ${190 + i * 60}' stroke='hsl(${190 + i * 3} 70% ${78 - i * 2.5}%)'/>`).join('')}</g>`) },
-      { id: 'sand', name: '暖沙', accent: '#b45309', dark: false, img: svg(`<defs><radialGradient id='g' cx='.3' cy='.2' r='1'><stop offset='0' stop-color='#fffbeb'/><stop offset='1' stop-color='#f5e6cc'/></radialGradient></defs><rect width='1600' height='1000' fill='url(#g)'/>`) },
-      { id: 'night', name: '星空', accent: '#6366f1', dark: true, img: svg(`<defs><radialGradient id='g' cx='.7' cy='.1' r='1.1'><stop offset='0' stop-color='#1e3a8a'/><stop offset='.6' stop-color='#0f172a'/><stop offset='1' stop-color='#020617'/></radialGradient></defs><rect width='1600' height='1000' fill='url(#g)'/>`) },
+    // Keep this snapshot of BACKGROUND_PRESETS in sync with src/shared/background.ts.
+    const W = 1600;
+    const H = 1000;
+    const wrap = (body) =>
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' preserveAspectRatio='xMidYMid slice'>${body}</svg>`;
+    const BACKGROUND_PRESETS = [
+      {
+        id: 'mist',
+        name: '晨雾',
+        dark: false,
+        accent: '#8b5cf6',
+        svg: wrap(
+          `<defs><filter id='b'><feGaussianBlur stdDeviation='120'/></filter></defs><rect width='${W}' height='${H}' fill='#eef2ff'/><g filter='url(#b)'><circle cx='300' cy='250' r='380' fill='#c7d2fe'/><circle cx='1250' cy='200' r='420' fill='#fbcfe8'/><circle cx='900' cy='850' r='450' fill='#bae6fd'/><circle cx='200' cy='900' r='300' fill='#ddd6fe'/></g>`,
+        ),
+        colors: ['#8b5cf6', '#ec4899', '#3b82f6', '#06b6d4'],
+      },
+      {
+        id: 'aurora',
+        name: '极光',
+        dark: true,
+        accent: '#10b981',
+        svg: wrap(
+          `<defs><filter id='b'><feGaussianBlur stdDeviation='60'/></filter><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#020617'/><stop offset='1' stop-color='#0b1d3a'/></linearGradient></defs><rect width='${W}' height='${H}' fill='url(#s)'/><g filter='url(#b)' opacity='.85'><path d='M-100 520 C 300 300, 600 650, 1000 420 S 1600 300, 1800 450 L1800 620 C 1400 520, 1100 760, 700 640 S 100 560, -100 700Z' fill='#10b981'/><path d='M-100 380 C 400 200, 800 480, 1200 300 S 1700 260, 1800 320 L1800 420 C 1300 380, 900 600, 500 470 S 0 420,-100 500Z' fill='#6366f1'/></g><g fill='#fff' opacity='.7'><circle cx='180' cy='120' r='1.6'/><circle cx='520' cy='80' r='1.2'/><circle cx='860' cy='160' r='1.4'/><circle cx='1300' cy='90' r='1.8'/><circle cx='1480' cy='210' r='1.1'/><circle cx='1100' cy='60' r='1.2'/></g>`,
+        ),
+        colors: ['#10b981', '#6366f1', '#14b8a6'],
+      },
+      {
+        id: 'hills',
+        name: '远山',
+        dark: false,
+        accent: '#2563eb',
+        svg: wrap(
+          `<defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#dbeafe'/><stop offset='1' stop-color='#fef3c7'/></linearGradient></defs><rect width='${W}' height='${H}' fill='url(#s)'/><circle cx='1180' cy='360' r='90' fill='#fde68a' opacity='.9'/><path d='M0 640 L220 470 L420 590 L700 380 L980 560 L1220 430 L1600 600 V1000 H0Z' fill='#93c5fd' opacity='.7'/><path d='M0 760 L260 600 L520 720 L820 560 L1100 700 L1380 580 L1600 680 V1000 H0Z' fill='#60a5fa' opacity='.8'/><path d='M0 880 L300 760 L640 860 L960 740 L1300 850 L1600 780 V1000 H0Z' fill='#2563eb' opacity='.85'/>`,
+        ),
+        colors: ['#2563eb', '#d97706', '#0284c7'],
+      },
+      {
+        id: 'waves',
+        name: '海浪',
+        dark: false,
+        accent: '#0891b2',
+        svg: wrap(
+          `<rect width='${W}' height='${H}' fill='#ecfeff'/><g fill='none' stroke-width='3'>${Array.from(
+            { length: 14 },
+            (_, i) =>
+              `<path d='M-50 ${180 + i * 60} C 300 ${120 + i * 60}, 500 ${260 + i * 60}, 800 ${180 + i * 60} S 1300 ${110 + i * 60}, 1650 ${190 + i * 60}' stroke='hsl(${190 + i * 3} 70% ${78 - i * 2.5}%)'/>`,
+          ).join('')}</g>`,
+        ),
+        colors: ['#0891b2', '#0ea5e9', '#0d9488'],
+      },
+      {
+        id: 'sand',
+        name: '暖沙',
+        dark: false,
+        accent: '#b45309',
+        svg: wrap(
+          `<defs><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .35  0 0 0 .08 0'/></filter><radialGradient id='g' cx='.3' cy='.2' r='1'><stop offset='0' stop-color='#fffbeb'/><stop offset='1' stop-color='#f5e6cc'/></radialGradient></defs><rect width='${W}' height='${H}' fill='url(#g)'/><rect width='${W}' height='${H}' filter='url(#n)'/>`,
+        ),
+        colors: ['#b45309', '#d97706', '#92400e'],
+      },
+      {
+        id: 'night',
+        name: '星空',
+        dark: true,
+        accent: '#6366f1',
+        svg: wrap(
+          `<defs><radialGradient id='g' cx='.7' cy='.1' r='1.1'><stop offset='0' stop-color='#1e3a8a'/><stop offset='.6' stop-color='#0f172a'/><stop offset='1' stop-color='#020617'/></radialGradient></defs><rect width='${W}' height='${H}' fill='url(#g)'/><g fill='#fff'>${Array.from(
+            { length: 90 },
+            (_, i) => {
+              const r = ((i * 7) % 10) / 6 + 0.4;
+              return `<circle cx='${(i * 337) % W}' cy='${(i * 211) % H}' r='${r.toFixed(2)}' opacity='${(0.35 + ((i * 13) % 60) / 100).toFixed(2)}'/>`;
+            },
+          ).join('')}</g>`,
+        ),
+        colors: ['#6366f1', '#3b82f6', '#8b5cf6'],
+      },
     ];
-    let cur = PRESETS[1];
-    let custom = null; // { img, accent, dark }
+    const WALLPAPERS = [
+      { id: 'none', name: '无', dark: null, accent: '#6366f1', colors: ['#6366f1', '#756486', '#3f766f'], image: 'none' },
+      ...BACKGROUND_PRESETS.map((item) => ({ ...item, image: `url("data:image/svg+xml,${encodeURIComponent(item.svg)}")` })),
+    ];
 
-    // ---------- 颜色工具 ----------
-    const hex2rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-    const rgb2hex = (r) => '#' + r.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
-    const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-    const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-    /** 主色按主题调整到可读：浅色主题与白字对比 ≥ 4.5，深色主题与深底对比 ≥ 4.5 */
-    function fitAccent(hex, dark) {
-      let c = hex2rgb(hex);
-      if (!dark) { for (let i = 0; i < 20 && contrast(c, [255, 255, 255]) < 4.5; i++) c = mix(c, [0, 0, 0], 0.08); }
-      else { for (let i = 0; i < 20 && contrast(c, [10, 16, 32]) < 4.5; i++) c = mix(c, [255, 255, 255], 0.1); }
-      return rgb2hex(c);
-    }
-    /** 从图片取主色：缩小采样，按色相分桶，取饱和度 × 数量最高的一桶；同时得出平均明暗 */
-    function analyze(url) {
-      return new Promise((res) => {
-        const im = new Image();
-        im.onload = () => {
-          const c = document.createElement('canvas'); c.width = 64; c.height = 40;
-          const x = c.getContext('2d'); x.drawImage(im, 0, 0, 64, 40);
-          const d = x.getImageData(0, 0, 64, 40).data;
-          const buckets = Array.from({ length: 24 }, () => ({ w: 0, r: 0, g: 0, b: 0 }));
-          let L = 0;
-          for (let i = 0; i < d.length; i += 4) {
-            const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
-            L += lum([r, g, b]);
-            const mx = Math.max(r, g, b), mn = Math.min(r, g, b), s = mx ? (mx - mn) / mx : 0;
-            if (s < 0.2 || mx < 40) continue;
-            let h = 0; const dd = mx - mn;
-            if (mx === r) h = ((g - b) / dd) % 6; else if (mx === g) h = (b - r) / dd + 2; else h = (r - g) / dd + 4;
-            const k = Math.floor((((h * 60) + 360) % 360) / 15), w = s * s;
-            Object.assign(buckets[k], { w: buckets[k].w + w, r: buckets[k].r + r * w, g: buckets[k].g + g * w, b: buckets[k].b + b * w });
-          }
-          const best = buckets.reduce((a, b) => (b.w > a.w ? b : a));
-          const accent = best.w ? rgb2hex([best.r / best.w, best.g / best.w, best.b / best.w]) : '#2563eb';
-          res({ accent, dark: L / (d.length / 4) < 0.25 });
-        };
-        im.src = url.slice(5, -2);
-      });
-    }
-
-    // ---------- 4 个方案：在主题变量之上覆盖 ----------
-    const glass = (dark) => ({
-      '--control-bg': dark ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.55)',
-      '--seg-on': dark ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.95)',
-      '--surface-hover': dark ? 'rgba(255,255,255,.07)' : 'rgba(15,23,42,.05)',
-      '--border': dark ? 'rgba(255,255,255,.10)' : 'rgba(15,23,42,.09)',
-      '--border-strong': dark ? 'rgba(255,255,255,.18)' : 'rgba(15,23,42,.16)',
-      '--control-track': dark ? 'rgba(255,255,255,.16)' : 'rgba(15,23,42,.14)',
-    });
-    const accentVars = (a, dark) => {
-      const p = fitAccent(a, dark);
-      return {
-        '--primary': p,
-        '--primary-foreground': dark ? '#0a1020' : '#ffffff',
-        '--primary-soft': `color-mix(in srgb, ${p} ${dark ? 24 : 16}%, transparent)`,
-        '--primary-soft-foreground': dark ? rgb2hex(mix(hex2rgb(p), [255, 255, 255], 0.55)) : rgb2hex(mix(hex2rgb(p), [0, 0, 0], 0.35)),
-        '--surface-selected': `color-mix(in srgb, ${p} ${dark ? 26 : 18}%, transparent)`,
-      };
+    const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+    const fromHex = (hex) => [1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16));
+    const toHex = (rgb) => '#' + rgb.map((channel) => Math.round(clamp(channel, 0, 255)).toString(16).padStart(2, '0')).join('');
+    const mixHex = (base, tint, amount) => {
+      const rgb = fromHex(tint);
+      return toHex(fromHex(base).map((value, index) => value + (rgb[index] - value) * amount));
     };
-    const VARIANTS = [
-      { id: 'A', name: '中性玻璃', desc: '有背景时，选中 / 悬停 / 输入框 / 分段按钮等所有实色填充改为半透明的白或黑，随背景着色；主色仍为品牌蓝。',
-        pc: [['p', '改动最小，任何背景都不会"撞色"'], ['p', '品牌色统一'], ['c', '蓝色主色与暖色背景（暖沙）仍略有反差']],
-        vars: (bg, dark) => ({ ...glass(dark), '--surface-selected': dark ? 'rgba(96,165,250,.22)' : 'rgba(37,99,235,.14)', '--primary-soft': dark ? 'rgba(96,165,250,.20)' : 'rgba(37,99,235,.12)' }) },
-      { id: 'B', name: '背景取色', desc: '在 A 的基础上，主色（选中、开关、滑块、勾选框、按钮）取自背景：内置背景各有配色，上传的图片自动提取主色，并按主题调整到满足对比度。',
-        pc: [['p', '整体最协调，每个背景都有自己的"主题色"'], ['p', '自动保证文字对比度 ≥ 4.5'], ['c', '主色随背景变化，品牌蓝只在无背景时出现']],
-        vars: (bg, dark) => ({ ...glass(dark), ...(bg.accent ? accentVars(bg.accent, dark) : {}) }) },
-      { id: 'C', name: '取色 + 自动明暗', desc: '在 B 的基础上，主题自动跟随背景明暗：浅色图（晨雾、远山…）用浅色主题，深色图（极光、星空）用深色主题；设置中可关闭"跟随背景"。',
-        pc: [['p', '解决截图中"深色主题 + 浅色背景"发灰的问题'], ['p', '不需要用户自己搭配'], ['c', '选背景会顺带改变主题，需要在设置中说明']],
-        vars: (bg, dark) => ({ ...glass(bg.dark ?? dark), ...(bg.accent ? accentVars(bg.accent, bg.dark ?? dark) : {}) }), followTheme: true },
-      { id: 'D', name: '全面着色', desc: '在 B 的基础上，底色、面板、边框、次要文字都混入背景主色（类似 Material You），整个界面是一个色调。',
-        pc: [['p', '沉浸感最强'], ['c', '中性灰消失，长时间看列表略累'], ['c', '标签、优先级颜色与底色可能接近']],
-        vars: (bg, dark) => {
-          if (!bg.accent) return glass(dark);
-          const a = fitAccent(bg.accent, dark);
-          return { ...glass(dark), ...accentVars(bg.accent, dark),
-            '--surface': `color-mix(in srgb, ${a} ${dark ? 10 : 6}%, ${dark ? '#0f172a' : '#ffffff'})`,
-            '--surface-sunken': `color-mix(in srgb, ${a} ${dark ? 14 : 10}%, ${dark ? '#0c1324' : '#f4f7ff'})`,
-            '--background': `color-mix(in srgb, ${a} ${dark ? 12 : 8}%, ${dark ? '#0a1020' : '#f4f7ff'})`,
-            '--foreground-muted': `color-mix(in srgb, ${a} 25%, ${dark ? '#a3b1c8' : '#44536b'})`,
-            '--border': `color-mix(in srgb, ${a} 22%, ${dark ? 'rgba(255,255,255,.10)' : 'rgba(15,23,42,.09)'})` };
-        } },
-    ];
 
-    const appHtml = () => `
-      <div class="bgl"></div>
-      <div class="t-bar"><b><i></i>XTodoY</b><div class="t-search">⌕ 搜索待办　　　　　　　　　Ctrl+F</div><div class="t-win"><span>—</span><span>☐</span><span>✕</span></div></div>
-      <div class="t-body">
-        <div class="t-side">
-          <div class="it on">今天 <em>4</em></div><div class="it hover">计划 <em>9</em></div><div class="it">全部 <em>23</em></div><div class="it">已完成 <em>15</em></div>
-          <div class="grp">标签</div><div class="it"><span><span class="dot"></span>工作</span><em>4</em></div>
-        </div>
-        <div class="t-main">
-          <div class="t-hd"><h4>今天</h4><div class="t-seg"><span>浅色</span><span>深色</span><span class="on">跟随系统</span></div><span class="t-btn">按截止时间 ▾</span><span class="t-btn pri">立即更新</span></div>
-          <div class="t-qa">＋ 添加待办，回车保存</div>
-          <div class="t-row"><i></i><span>回复客户邮件</span><span class="chip">工作</span></div>
-          <div class="t-row hover"><i></i><span>评审界面原型（悬停）</span></div>
-          <div class="t-row sel"><i></i><span>整理周报（选中）</span><span class="chip">日常</span></div>
-          <div class="t-row done"><i class="done"></i><span>晨跑 5 公里</span></div>
-          <div class="t-ctl"><span class="t-sw"></span><span class="t-range"></span><span class="t-thumb"></span><span class="t-thumb on"></span><span class="t-legend" data-legend></span></div>
-        </div>
-      </div>`;
+    function toHsl(rgb) {
+      const [r, g, b] = rgb.map((channel) => channel / 255);
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const lightness = (min + max) / 2;
+      const chroma = max - min;
+      if (chroma === 0) return [0, 0, lightness];
+      const sector = max === r ? (g - b) / chroma : max === g ? 2 + (b - r) / chroma : 4 + (r - g) / chroma;
+      return [(sector * 60 + 360) % 360, chroma / (1 - Math.abs(2 * lightness - 1)), lightness];
+    }
 
-    document.getElementById('variants').innerHTML = VARIANTS.map((v) => `
-      <div class="variant">
-        <div><h3><span class="tag">${v.id}</span>${v.name}</h3><p class="desc">${v.desc}</p><ul class="pc">${v.pc.map(([k, t]) => `<li class="${k}">${t}</li>`).join('')}</ul></div>
-        <div class="app" data-v="${v.id}">${appHtml()}</div>
-      </div>`).join('');
+    function hslHex(hue, saturation, lightness) {
+      const amplitude = saturation * Math.min(lightness, 1 - lightness);
+      return toHex([0, 8, 4].map((offset) => {
+        const phase = (offset + hue / 30) % 12;
+        return (lightness - amplitude * Math.max(-1, Math.min(phase - 3, 9 - phase, 1))) * 255;
+      }));
+    }
 
-    function render() {
-      const bg = custom && cur.id === 'custom' ? { ...custom, img: custom.img } : cur;
-      const userDark = document.querySelector('input[name=th]:checked').value === 'dark';
-      for (const v of VARIANTS) {
-        const el = document.querySelector(`.app[data-v="${v.id}"]`);
-        const dark = v.followTheme && bg.dark !== null && bg.dark !== undefined ? bg.dark : userDark;
-        el.classList.toggle('dark', dark);
-        el.removeAttribute('style');
-        const vars = bg.img === 'none' ? { '--control-bg': 'var(--surface-sunken)', '--seg-on': 'var(--surface)', '--control-track': 'var(--border-strong)' } : v.vars(bg, dark);
-        el.style.setProperty('--bg-img', bg.img);
-        el.style.setProperty('--panel', bg.img === 'none' ? '100%' : '72%');
-        for (const [k, val] of Object.entries(vars)) el.style.setProperty(k, val);
-        const p = getComputedStyle(el).getPropertyValue('--primary').trim();
-        el.querySelector('[data-legend]').innerHTML = `<span class="swatch" style="background:${p}"></span>主色 ${p}${v.followTheme && bg.dark !== null && bg.dark !== undefined ? ` · 自动${dark ? '深色' : '浅色'}` : ''}`;
+    const linearChannel = Array.from({ length: 256 }, (_, value) => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    const luminance = ([r, g, b]) => 0.2126 * linearChannel[r] + 0.7152 * linearChannel[g] + 0.0722 * linearChannel[b];
+    function contrastRatio(a, b) {
+      const x = luminance(fromHex(a));
+      const y = luminance(fromHex(b));
+      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
+
+    function fitLightness(hue, saturation, start, reference, lighten, target = 4.5) {
+      const direction = lighten ? 1 : -1;
+      for (let step = 0; step <= 100; step++) {
+        const color = hslHex(hue, saturation, clamp(start + direction * step / 100));
+        if (contrastRatio(color, reference) >= target) return color;
+      }
+      return lighten ? '#ffffff' : '#000000';
+    }
+
+    function makePalette(seed, dark) {
+      const [hue, saturation, lightness] = toHsl(fromHex(seed));
+      const controlledSaturation = Math.min(saturation, dark ? .78 : .83);
+      const primaryFg = dark ? '#201827' : '#ffffff';
+      const reference = dark ? '#302639' : primaryFg;
+      const start = dark ? clamp(lightness, .48, .69) : clamp(lightness, .34, .59);
+      const primary = fitLightness(hue, controlledSaturation, start, reference, dark, 4.65);
+      const primaryLightness = toHsl(fromHex(primary))[2];
+      const primaryHover = hslHex(hue, controlledSaturation, clamp(primaryLightness + (dark ? .055 : -.048)));
+      const tintSurface = hslHex(hue, controlledSaturation, dark ? .67 : .52);
+      const tintSunken = hslHex(hue, Math.min(saturation, .84), dark ? .61 : .47);
+      const primarySoft = mixHex(dark ? '#211a28' : '#fcfafe', primary, dark ? .25 : .17);
+      // Also cover lower-contrast areas where wallpaper shows through the controls.
+      const softReference = dark ? '#63596d' : '#b9aebf';
+      const primarySoftFg = fitLightness(hue, controlledSaturation * .78, dark ? .80 : .31, softReference, dark);
+      const heatBase = dark ? '#302938' : '#eee9f1';
+      const heat = [.05, .25, .46, .72, 1].map((amount) => mixHex(heatBase, primary, amount));
+      return { primary, primaryHover, primaryFg, primarySoft, primarySoftFg, tintSurface, tintSunken, chart1: primary, heat };
+    }
+
+    function readImageColors(pixels) {
+      const buckets = Array.from({ length: 24 }, () => ({ weight: 0, rgb: [0, 0, 0] }));
+      let opacitySum = 0;
+      let luminanceSum = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        const alpha = pixels[i + 3] / 255;
+        if (alpha < .08) continue;
+        const rgb = [pixels[i], pixels[i + 1], pixels[i + 2]];
+        const [hue, saturation, lightness] = toHsl(rgb);
+        const brightness = luminance(rgb);
+        opacitySum += alpha;
+        luminanceSum += alpha * brightness;
+        if (saturation < .19 || lightness < .10 || lightness > .94) continue;
+        const weight = alpha * saturation ** 2 * (1 - 1.45 * Math.abs(lightness - .5));
+        const bucket = buckets[Math.round(hue / 15) % buckets.length];
+        bucket.weight += weight;
+        rgb.forEach((channel, index) => { bucket.rgb[index] += channel * weight; });
+      }
+      const average = opacitySum ? luminanceSum / opacitySum : .5;
+      const isDark = average < .30;
+      const ranked = buckets
+        .filter((bucket) => bucket.weight > opacitySum * .003)
+        .sort((a, b) => b.weight - a.weight);
+      const selected = [];
+      for (const bucket of ranked) {
+        const rgb = bucket.rgb.map((value) => value / bucket.weight);
+        const [hue, saturation, lightness] = toHsl(rgb);
+        const isDistinct = selected.every((color) => {
+          const distance = Math.abs(color.hue - hue);
+          return Math.min(distance, 360 - distance) >= 32;
+        });
+        if (isDistinct) selected.push({ hue, saturation, lightness, hex: toHex(rgb), sampled: true });
+        if (selected.length === 4) break;
+      }
+
+      const sampledCount = selected.length;
+      // Fill a short palette with variations of its dominant hue, or grays for a monochrome image.
+      const base = selected[0] || { hue: 0, saturation: 0, lightness: average < .3 ? .34 : .56 };
+      const tones = [
+        [base.saturation, base.lightness],
+        [base.saturation * .40, .42],
+        [Math.min(1, base.saturation * 1.24), .72],
+        [base.saturation * .58, .25],
+      ];
+      for (const [saturation, lightness] of tones) {
+        if (selected.length >= 3) break;
+        const hex = hslHex(base.hue, saturation, lightness);
+        if (selected.every((color) => color.hex !== hex)) selected.push({ hex });
+      }
+      return { colors: selected.map((color) => color.hex), dark: isDark, sampledCount };
+    }
+
+    function canvasSize(image, limit) {
+      const scale = Math.min(1, limit / Math.max(image.naturalWidth, image.naturalHeight));
+      return [Math.max(1, Math.round(image.naturalWidth * scale)), Math.max(1, Math.round(image.naturalHeight * scale))];
+    }
+
+    async function loadWallpaper(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const [width, height] = canvasSize(image, 128);
+        const sample = typeof OffscreenCanvas === 'function'
+          ? new OffscreenCanvas(width, height)
+          : Object.assign(document.createElement('canvas'), { width, height });
+        const context = sample.getContext('2d', { willReadFrequently: true });
+        context.drawImage(image, 0, 0, width, height);
+        const info = readImageColors(context.getImageData(0, 0, width, height).data);
+
+        const [displayWidth, displayHeight] = canvasSize(image, 1600);
+        const display = Object.assign(document.createElement('canvas'), { width: displayWidth, height: displayHeight });
+        display.getContext('2d').drawImage(image, 0, 0, displayWidth, displayHeight);
+        return {
+          ...info, id: 'custom', name: '已上传', accent: info.colors[0],
+          image: `url("${display.toDataURL('image/webp', .90)}")`,
+        };
+      } finally {
+        URL.revokeObjectURL(url);
       }
     }
-    function presetsBar() {
-      const host = document.getElementById('presets');
-      host.innerHTML = PRESETS.map((p) => `<button data-id="${p.id}" title="${p.name}" aria-pressed="${cur.id === p.id}" ${p.id === 'none' ? 'style="display:grid;place-items:center;font-size:11px;color:var(--foreground-muted)"' : ''}>${p.id === 'none' ? '无' : ''}</button>`).join('') +
-        `<button class="up" data-id="custom" aria-pressed="${cur.id === 'custom'}" title="上传图片">${custom ? '' : '＋'}</button>`;
-      PRESETS.forEach((p) => p.id !== 'none' && (host.querySelector(`[data-id="${p.id}"]`).style.backgroundImage = p.img));
-      if (custom) host.querySelector('[data-id="custom"]').style.backgroundImage = custom.img;
+
+    // Inline icon paths mirror the renderer icon set.
+    const ICONS = {
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+      moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+      laptop: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>',
+      calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+      inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+      checkCircle: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/>',
+      chart: '<path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/>',
+      tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/>',
+      settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+      search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+      plus: '<path d="M5 12h14M12 5v14"/>',
+      chevronDown: '<path d="m6 9 6 6 6-6"/>',
+      x: '<path d="M18 6 6 18M6 6l12 12"/>',
+      check: '<path d="M20 6 9 17l-5-5"/>',
+      minus: '<path d="M5 12h14"/>',
+      square: '<rect x="5" y="5" width="14" height="14" rx="1"/>',
+      upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m5-7 5-5 5 5m-5-5v12"/>',
+    };
+
+    function icon(name) {
+      return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
     }
-    document.getElementById('presets').addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.id === 'custom' && !custom) return document.getElementById('file').click();
-      cur = b.dataset.id === 'custom' ? { id: 'custom' } : PRESETS.find((p) => p.id === b.dataset.id);
-      presetsBar(); render();
+
+    const logo = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="1" y="1" width="22" height="22" rx="6" fill="var(--primary)"/>
+      <path d="M7 12.5l3.2 3.2L17 8.8" fill="none" stroke="var(--primary-fg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+    const VARIANTS = [
+      { id: 'a', name: '清透磨砂', tags: ['耐看百搭', '层级分明', '原生磨砂'], description: '中性玻璃把壁纸留在背后，浮起的按钮和主色竖条各有清楚层次。' },
+      { id: 'b', name: '柔和同调', tags: ['整窗同色', '温润柔和', '融入壁纸'], description: '标题栏到菜单都取同一色相，选中项用柔和色块标记。' },
+      { id: 'c', name: '光感玻璃', tags: ['精致亮边', '通透立体', '深色壁纸出彩'], description: '面板更通透，细亮边和一层柔光勾勒出交互状态。' },
+      { id: 'd', name: '明暗联动 · 聚焦锚点', tags: ['自动配明暗', '清晰实色', '背景多色可选'], description: '面板跟随壁纸明暗，实色胶囊把当前选择直接标出来。' },
+    ];
+    const NAV = {
+      today: ['今天', 'sun'], planned: ['计划', 'calendar'], all: ['全部', 'inbox'], done: ['已完成', 'checkCircle'],
+      stats: ['统计', 'chart'], settings: ['设置', 'settings'],
+    };
+    const TAGS = { work: ['工作', '#a78bfa'], life: ['日常', '#54bca4'], project: ['项目', '#ec9b66'] };
+    const THEMES = [['light', '浅色', 'sun'], ['dark', '深色', 'moon'], ['system', '跟随系统', 'laptop']];
+    const CLOSE_OPTIONS = [['tray', '最小化到托盘'], ['quit', '退出应用'], ['ask', '先询问']];
+    const SORT_OPTIONS = [['manual', '默认顺序'], ['due', '按截止日期'], ['title', '按标题']];
+    const TASKS = [
+      { id: 'brief', title: '整理本周项目需求', tag: 'project', due: '2026-12-07', done: false },
+      { id: 'review', title: '审阅设计评审反馈', tag: 'work', due: '2026-12-08', done: false },
+      { id: 'wallpaper', title: '对比背景配色方案', tag: 'project', due: '2026-12-09', done: false },
+      { id: 'plan', title: '更新本周计划', tag: 'life', due: '2026-12-07', done: true },
+    ];
+    const PERIODS = {
+      day: { title: '日', done: 4, total: 6, series: [0, 1, 0, 1, 0, 2, 0], axis: ['08:00', '12:00', '16:00', '20:00'] },
+      week: { title: '周', done: 18, total: 24, series: [1, 3, 2, 5, 3, 2, 2], axis: ['周一', '周三', '周五', '周日'] },
+      month: { title: '月', done: 63, total: 80, series: [4, 7, 12, 9, 15, 10, 6], axis: ['上旬', '中旬', '下旬', '月末'] },
+    };
+    const HEATMAP = [1, 0, 2, 4, 2, 0, 1, 3, 2, 3, 4, 2, 1, 0];
+
+    const root = document.querySelector('.comparison');
+    const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+    const fileInput = root.querySelector('#background-file');
+    const uploadStatus = root.querySelector('.upload-status');
+    const globals = { background: WALLPAPERS[1], custom: null, mode: 'dark', scene: 'settings', panel: 72, auto: true, candidate: 0 };
+    const apps = VARIANTS.map((variant) => ({
+      ...variant, scene: globals.scene, mode: globals.mode, close: 'tray', sort: 'manual',
+      switches: [true, false], slider: 72, period: 'week', selected: 'wallpaper',
+      tasks: TASKS.map((task) => ({ ...task })), search: '', taskNumber: 0,
+    }));
+
+    function navButton(key, label, mark, suffix = '') {
+      return `<button class="nav-button" type="button" data-nav="${key}" aria-label="${label}">
+        ${mark}<span class="label">${label}</span>${suffix}
+      </button>`;
+    }
+
+    function appShell(app) {
+      return `<div class="demo" data-variant="${app.id}">
+        <div class="wallpaper" aria-hidden="true"></div>
+        <div class="titlebar">
+          <div class="brand">${logo}<span>XTodoY</span></div>
+          <form class="field title-search" data-search>
+            ${icon('search')}<input type="search" placeholder="搜索待办…" aria-label="搜索待办">
+          </form>
+          <div class="win-controls" aria-label="窗口按钮">
+            ${[['minus', '最小化'], ['square', '最大化'], ['x', '关闭']].map(([symbol, label]) =>
+              `<button type="button" data-window="${label}" aria-label="${label}">${icon(symbol)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="app-body">
+          <nav class="sidebar" aria-label="窗口导航">
+            <div class="nav-group">
+              ${['today', 'planned', 'all', 'done'].map((key) =>
+                navButton(key, NAV[key][0], icon(NAV[key][1]), key === 'today' ? '<span class="count" aria-hidden="true"></span>' : '')).join('')}
+            </div>
+            <div class="nav-group">
+              <div class="nav-caption">${icon('tag')}标签</div>
+              ${Object.entries(TAGS).map(([key, [label, color]]) =>
+                navButton(key, label, `<span class="tag-dot" style="--tag-color:${color}" aria-hidden="true"></span>`)).join('')}
+            </div>
+            <div class="nav-group nav-foot">
+              ${['stats', 'settings'].map((key) => navButton(key, NAV[key][0], icon(NAV[key][1]))).join('')}
+            </div>
+          </nav>
+          <div class="main-panel"></div>
+        </div>
+        <p class="feedback" role="status" hidden></p>
+      </div>`;
+    }
+
+    root.querySelector('.variants').innerHTML = apps.map((app) => `
+      <section class="variant" aria-labelledby="variant-${app.id}">
+        <div class="variant-head">
+          <div>
+            <div class="variant-name">
+              <span class="variant-badge" aria-label="方案 ${app.id.toUpperCase()}">${app.id.toUpperCase()}</span>
+              <h2 id="variant-${app.id}">${app.name}</h2>
+              <ul class="features">${app.tags.map((tag) => `<li>${tag}</li>`).join('')}</ul>
+            </div>
+            <p class="variant-desc">${app.description}</p>
+          </div>
+          <div class="variant-tools">
+            ${app.id === 'd' ? `<button class="auto-toggle" type="button" role="switch" aria-checked="true" aria-label="随背景自动明暗" data-auto>
+              <span class="auto-track" aria-hidden="true"></span>随背景自动明暗<span class="auto-mode" aria-hidden="true"></span>
+            </button>` : ''}
+            <div class="accent-row">
+              <span class="accent-value" aria-label="当前背景主色"><span class="accent-chip"></span><span data-accent-value></span></span>
+              ${app.id === 'd' ? '<div class="candidates" role="group" aria-label="背景候选色"></div>' : ''}
+            </div>
+          </div>
+        </div>
+        ${appShell(app)}
+      </section>`).join('');
+
+    for (const [index, app] of apps.entries()) {
+      app.card = root.querySelectorAll('.variant')[index];
+      app.element = app.card.querySelector('.demo');
+      app.panel = app.element.querySelector('.main-panel');
+    }
+
+    function segment(label, entries, key, value, preview) {
+      return `<div class="seg" role="group" aria-label="${label}">
+        ${entries.map(([id, text, glyph]) => `<button type="button" data-${key}="${id}" aria-pressed="${id === value}" class="${id === preview && id !== value ? 'is-hover-preview' : ''}">
+          ${glyph ? icon(glyph) : ''}${text}
+        </button>`).join('')}
+      </div>`;
+    }
+
+    function dropdown(app, type, label, options) {
+      const selected = app[type];
+      const title = options.find(([value]) => value === selected)[1];
+      const menuId = `${app.id}-${type}-menu`;
+      return `<div class="dropdown" data-dropdown="${type}">
+        <button class="button" type="button" data-dropdown-trigger aria-haspopup="menu" aria-expanded="false" aria-controls="${menuId}">
+          <span class="trigger-text"><span>${label}：</span><span data-dropdown-value>${title}</span></span>${icon('chevronDown')}
+        </button>
+        <div class="menu" id="${menuId}" role="menu" aria-label="${label}" hidden>
+          ${options.map(([value, text]) => `<button class="menu-item" type="button" role="menuitemradio" tabindex="-1" data-option="${value}" aria-checked="${value === selected}">${text}${icon('check')}</button>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    function toggleSwitch(label, checked, index) {
+      return `<span class="switch-wrap">
+        <button type="button" class="switch" role="switch" aria-label="${label}" aria-checked="${checked}" data-switch="${index}"></button>
+        <span data-switch-text aria-hidden="true">${checked ? '已开启' : '未开启'}</span>
+      </span>`;
+    }
+
+    function settingsView(app) {
+      return `<div class="view">
+        <div class="view-head">
+          <h3>外观设置</h3>
+          ${dropdown(app, 'close', '关闭主窗口时', CLOSE_OPTIONS)}
+        </div>
+        <div class="settings-card">
+          <div class="setting">
+            <span class="setting-name">主题</span>
+            ${segment('窗口主题', THEMES, 'local-mode', effectiveTheme(app).selection, 'light')}
+          </div>
+          <div class="setting">
+            <span class="setting-name">窗口背景</span>
+            <div class="wall-options" role="group" aria-label="窗口背景" data-wall-options></div>
+          </div>
+          <div class="setting">
+            <span class="setting-name">按钮</span>
+            <div class="setting-controls">
+              <button class="button" type="button" data-demo-action="默认按钮">默认按钮</button>
+              <button class="button is-hover-preview" type="button" data-demo-action="悬停预览">悬停预览</button>
+              <button class="button primary" type="button" data-demo-action="主操作按钮">${icon('check')}主操作按钮</button>
+            </div>
+            <div class="switch-group" aria-label="开关样式" role="group">
+              ${toggleSwitch('示例开关一', app.switches[0], 0)}
+              ${toggleSwitch('示例开关二', app.switches[1], 1)}
+            </div>
+          </div>
+          <div class="setting">
+            <label class="setting-name" for="${app.id}-range">面板不透明度</label>
+            <div class="range-controls">
+              <input id="${app.id}-range" type="range" min="40" max="100" value="${app.slider}" class="range" data-range>
+              <output for="${app.id}-range">${app.slider}%</output>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function todoView(app) {
+      const label = NAV[app.scene]?.[0] || TAGS[app.scene][0];
+      return `<div class="view">
+        <div class="view-head"><h3 data-todo-heading>${label}</h3></div>
+        <form class="todo-tools" data-add-task>
+          <label class="field quick-input is-focus-preview">
+            ${icon('plus')}<input name="task" maxlength="80" placeholder="快速添加待办…" aria-label="快速添加待办">
+          </label>
+          ${dropdown(app, 'sort', '排序', SORT_OPTIONS)}
+          <button class="button primary" type="submit">新建待办</button>
+        </form>
+        <ul class="todo-list" aria-label="待办事项"></ul>
+      </div>`;
+    }
+
+    function statsView(app) {
+      return `<div class="view">
+        <div class="view-head">
+          <h3>完成统计</h3>
+          ${segment('统计周期', Object.entries(PERIODS).map(([key, period]) => [key, period.title]), 'period', app.period, 'month')}
+        </div>
+        <div class="stats-data"></div>
+      </div>`;
+    }
+
+    function updateStats(app) {
+      const period = PERIODS[app.period];
+      const points = period.series.map((value, index) => [5 + index * 55, 66 - value * 53 / Math.max(...period.series)]);
+      const line = 'M' + points.map(([x, y]) => `${x} ${y.toFixed(1)}`).join(' L');
+      const gradient = `${app.id}-chart-fill`;
+      const metrics = [['已完成', `${period.done} 项`], ['完成率', `${Math.round(period.done / period.total * 100)}%`], ['待完成', `${period.total - period.done} 项`]];
+      app.panel.querySelector('.stats-data').innerHTML = `
+        <div class="stats-summary">
+          ${metrics.map(([name, value]) => `<div class="metric"><div class="metric-label">${name}</div><div class="metric-value">${value}</div></div>`).join('')}
+        </div>
+        <div class="stats-charts">
+          <figure class="chart-card">
+            <figcaption class="chart-caption">完成趋势 <span>待办数</span></figcaption>
+            <svg class="area-chart" viewBox="0 0 340 72" preserveAspectRatio="none" role="img" aria-label="完成趋势，各时段共 ${period.series.join('、')} 项">
+              <defs><linearGradient id="${gradient}" x2="0" y2="1">
+                <stop stop-color="var(--chart-1)" stop-opacity=".40"/><stop offset="1" stop-color="var(--chart-1)" stop-opacity=".04"/>
+              </linearGradient></defs>
+              <path d="M5 16H335M5 40H335M5 66H335" fill="none" stroke="var(--dim)" opacity=".23" vector-effect="non-scaling-stroke"/>
+              <path d="${line} V66 H5Z" fill="url(#${gradient})"/>
+              <path d="${line}" fill="none" stroke="var(--chart-1)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+              ${points.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.3" fill="var(--chart-1)"/>`).join('')}
+            </svg>
+            <div class="chart-axis" aria-hidden="true">${period.axis.map((mark) => `<span>${mark}</span>`).join('')}</div>
+          </figure>
+          <figure class="chart-card">
+            <figcaption class="chart-caption">月度热力 <span>最近 14 天</span></figcaption>
+            <div class="heatmap" role="img" aria-label="从较早到最近，每天完成 ${HEATMAP.join('、')} 项">
+              ${HEATMAP.map((value, index) => `<span class="heat-cell" title="第 ${index + 1} 天 · 完成 ${value} 项" style="--cell:var(--heat-${value})"></span>`).join('')}
+            </div>
+            <div class="heat-legend" aria-hidden="true">少 ${[0, 1, 2, 3, 4].map((value) => `<span class="heat-cell" style="--cell:var(--heat-${value})"></span>`).join('')} 多</div>
+          </figure>
+        </div>`;
+    }
+
+    function effectiveTheme(app) {
+      if (app.id === 'd' && globals.auto && globals.background.dark !== null) {
+        return { dark: globals.background.dark, selection: globals.background.dark ? 'dark' : 'light' };
+      }
+      return { dark: app.mode === 'system' ? systemTheme.matches : app.mode === 'dark', selection: app.mode };
+    }
+
+    function updateWallOptions() {
+      const backgrounds = globals.custom ? [...WALLPAPERS, globals.custom] : WALLPAPERS;
+      for (const group of root.querySelectorAll('[data-wall-options]')) {
+        if (group.querySelectorAll('[data-bg]').length !== backgrounds.length) {
+          group.innerHTML = backgrounds.map((wall) => `
+            <button class="wall-button" type="button" data-bg="${wall.id}" aria-pressed="false" aria-label="${wall.name}" title="${wall.name}">
+              <span class="thumb-name">${wall.name}</span>
+            </button>`).join('') + `<button class="upload" type="button" data-upload>${icon('upload')}上传图片</button>`;
+        }
+        for (const [index, button] of [...group.querySelectorAll('[data-bg]')].entries()) {
+          const wall = backgrounds[index];
+          button.style.setProperty('--thumb-img', wall.image);
+          button.setAttribute('aria-pressed', wall.id === globals.background.id);
+        }
+      }
+    }
+
+    function updateCandidates(app, seed) {
+      const colors = globals.background.colors;
+      const group = app.card.querySelector('.candidates');
+      const signature = `${globals.background.id}:${colors.join(',')}`;
+      if (group.dataset.signature !== signature) {
+        group.dataset.signature = signature;
+        group.innerHTML = colors.map((color, index) => {
+          const derived = globals.background.id === 'custom' && index >= globals.background.sampledCount;
+          const label = `${derived ? '派生色' : '候选色'} ${color.toUpperCase()}`;
+          return `<button class="candidate" type="button" data-candidate="${index}" aria-pressed="false"
+            title="${label}" aria-label="${label}" style="--chip:${color}"></button>`;
+        }).join('');
+      }
+      group.querySelectorAll('button').forEach((button, index) => button.setAttribute('aria-pressed', colors[index] === seed));
+    }
+
+    function updateTheme(app) {
+      const { dark, selection } = effectiveTheme(app);
+      const background = globals.background;
+      const seed = app.id === 'd' ? background.colors[globals.candidate] : background.accent;
+      const palette = makePalette(seed, dark);
+      app.element.dataset.mode = dark ? 'dark' : 'light';
+      app.element.dataset.wall = background.id;
+      const tokens = {
+        '--wall-img': background.image,
+        '--panel': `${app.slider}%`,
+        '--primary': palette.primary,
+        '--primary-hover': palette.primaryHover,
+        '--primary-fg': palette.primaryFg,
+        '--primary-soft': palette.primarySoft,
+        '--primary-soft-fg': palette.primarySoftFg,
+        '--tint-surface': palette.tintSurface,
+        '--tint-sunken': palette.tintSunken,
+        '--chart-1': palette.chart1,
+        ...Object.fromEntries(palette.heat.map((color, index) => [`--heat-${index}`, color])),
+      };
+      for (const [token, value] of Object.entries(tokens)) app.element.style.setProperty(token, value);
+      const chip = app.card.querySelector('.accent-value');
+      chip.style.setProperty('--chip', seed);
+      chip.title = `背景取色 ${seed.toUpperCase()} · 界面强调色 ${palette.primary.toUpperCase()}`;
+      chip.querySelector('[data-accent-value]').textContent = seed;
+
+      const themeButtons = [...app.panel.querySelectorAll('[data-local-mode]')];
+      const preview = themeButtons.find((button) => button.dataset.localMode !== selection);
+      for (const button of themeButtons) {
+        button.setAttribute('aria-pressed', button.dataset.localMode === selection);
+        button.classList.toggle('is-hover-preview', button === preview);
+      }
+      if (app.id === 'd') {
+        const toggle = app.card.querySelector('[data-auto]');
+        toggle.setAttribute('aria-checked', globals.auto);
+        toggle.style.setProperty('--auto-accent', palette.primary);
+        toggle.style.setProperty('--auto-fg', palette.primaryFg);
+        toggle.querySelector('.auto-mode').textContent = dark ? '深色' : '浅色';
+        updateCandidates(app, seed);
+      }
+    }
+
+    function pressGroup(selector, key, value) {
+      for (const button of root.querySelectorAll(selector)) {
+        button.setAttribute('aria-pressed', button.dataset[key] === String(value));
+      }
+    }
+
+    function setRange(app, value) {
+      app.slider = Number(value);
+      app.element.style.setProperty('--panel', `${app.slider}%`);
+      const range = app.panel.querySelector('[data-range]');
+      if (!range) return;
+      range.value = app.slider;
+      range.setAttribute('aria-valuetext', `${app.slider}%`);
+      range.style.setProperty('--range-position', `${(app.slider - Number(range.min)) * 100 / (Number(range.max) - Number(range.min))}%`);
+      range.nextElementSibling.value = `${app.slider}%`;
+    }
+
+    function updateNav(app) {
+      for (const button of app.element.querySelectorAll('[data-nav]')) {
+        const current = button.dataset.nav === app.scene;
+        if (current) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+        button.classList.toggle('is-hover-preview', !current && button.dataset.nav === (app.scene === 'planned' ? 'all' : 'planned'));
+      }
+      const todoCount = app.tasks.filter((task) => !task.done).length;
+      const count = app.element.querySelector('.count');
+      count.textContent = todoCount;
+      count.closest('button').setAttribute('aria-label', `今天，${todoCount} 项待完成`);
+    }
+
+    function updateTodos(app) {
+      const list = app.panel.querySelector('.todo-list');
+      const visible = app.tasks.filter((task) => {
+        if (app.search) return task.title.toLocaleLowerCase().includes(app.search.toLocaleLowerCase());
+        if (app.scene === 'done') return task.done;
+        if (app.scene === 'planned') return !task.done && task.due > '2026-12-07';
+        if (TAGS[app.scene]) return task.tag === app.scene;
+        return true;
+      });
+      if (app.sort === 'title') visible.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'));
+      if (app.sort === 'due') visible.sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+      const hovered = visible.find((task) => task.id === 'review' && task.id !== app.selected)
+        || visible.find((task) => task.id !== app.selected && !task.done);
+      list.replaceChildren();
+      if (visible.length === 0) {
+        const empty = document.createElement('li');
+        empty.className = 'empty-todos';
+        empty.textContent = app.search ? '没有匹配的待办。' : '这里暂无待办。';
+        list.append(empty);
+      }
+      for (const task of visible) {
+        const row = document.createElement('li');
+        row.className = 'todo';
+        row.classList.toggle('is-done', task.done);
+        row.classList.toggle('is-hover-preview', hovered === task);
+        row.dataset.selected = task.id === app.selected;
+        row.innerHTML = `<button class="todo-check" type="button" data-done="${task.id}" aria-pressed="${task.done}">${icon('check')}</button>
+          <button class="todo-title" type="button" data-task="${task.id}" aria-pressed="${task.id === app.selected}"><span></span></button>
+          <span class="todo-tag">${TAGS[task.tag][0]}</span><time></time>`;
+        row.querySelector('[data-done]').setAttribute('aria-label', `${task.title}，标记完成`);
+        row.querySelector('.todo-title span').textContent = task.title;
+        const time = row.querySelector('time');
+        if (task.due) {
+          const [, month, day] = task.due.split('-');
+          time.dateTime = task.due;
+          time.textContent = `${Number(month)} 月 ${Number(day)} 日`;
+        } else {
+          time.remove();
+        }
+        list.append(row);
+      }
+    }
+
+    function renderScene(app) {
+      updateNav(app);
+      if (app.scene === 'settings') {
+        app.panel.innerHTML = settingsView(app);
+        setRange(app, app.slider);
+      } else if (app.scene === 'stats') {
+        app.panel.innerHTML = statsView(app);
+        updateStats(app);
+      } else {
+        app.panel.innerHTML = todoView(app);
+        if (app.search) app.panel.querySelector('[data-todo-heading]').textContent = '搜索结果';
+        updateTodos(app);
+      }
+      app.panel.scrollTop = 0;
+    }
+
+    function refreshBackground() {
+      updateWallOptions();
+      apps.forEach(updateTheme);
+    }
+
+    function selectBackground(background) {
+      if (!background) return;
+      if (globals.background.id !== background.id) globals.candidate = 0;
+      globals.background = background;
+      refreshBackground();
+    }
+
+    function showDropdown(element, open, focus = false) {
+      const trigger = element.querySelector('[data-dropdown-trigger]');
+      trigger.setAttribute('aria-expanded', open);
+      element.querySelector('.menu').hidden = !open;
+      if (open && focus) element.querySelector('[aria-checked="true"]').focus();
+      if (!open && focus) trigger.focus();
+    }
+
+    function closeDropdowns(except) {
+      for (const button of root.querySelectorAll('[data-dropdown-trigger][aria-expanded="true"]')) {
+        const element = button.closest('.dropdown');
+        if (element !== except) showDropdown(element, false);
+      }
+    }
+
+    function updateDropdown(element, value) {
+      const items = [...element.querySelectorAll('[data-option]')];
+      const selected = items.find((item) => item.dataset.option === value);
+      const preview = items.find((item) => item !== selected);
+      for (const item of items) {
+        item.setAttribute('aria-checked', item === selected);
+        item.classList.toggle('is-hover-preview', item === preview);
+      }
+      element.querySelector('[data-dropdown-value]').textContent = selected.textContent.trim();
+    }
+
+    function showFeedback(app, text) {
+      const feedback = app.element.querySelector('.feedback');
+      feedback.hidden = false;
+      feedback.textContent = text;
+      clearTimeout(app.feedbackTimer);
+      app.feedbackTimer = setTimeout(() => { feedback.hidden = true; }, 1600);
+    }
+
+    root.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      const { bg, upload, globalMode, scene, panel, auto, candidate } = button.dataset;
+      if (bg) return selectBackground(bg === 'custom' ? globals.custom : WALLPAPERS.find((wall) => wall.id === bg));
+      if (upload !== undefined) {
+        fileInput.click();
+      } else if (globalMode) {
+        globals.mode = globalMode;
+        pressGroup('[data-global-mode]', 'globalMode', globalMode);
+        for (const app of apps) {
+          app.mode = globalMode;
+          updateTheme(app);
+        }
+      } else if (scene) {
+        globals.scene = scene;
+        pressGroup('[data-scene]', 'scene', scene);
+        for (const app of apps) {
+          app.scene = scene;
+          app.search = '';
+          renderScene(app);
+        }
+        updateWallOptions();
+      } else if (panel) {
+        globals.panel = Number(panel);
+        pressGroup('[data-panel]', 'panel', panel);
+        for (const app of apps) setRange(app, globals.panel);
+      } else if (auto !== undefined || candidate !== undefined) {
+        if (auto !== undefined) globals.auto = !globals.auto;
+        else globals.candidate = Number(candidate);
+        updateTheme(apps[3]);
+      } else {
+        const demo = button.closest('.demo');
+        if (demo) handleAppClick(apps.find((app) => app.element === demo), button);
+      }
     });
-    document.getElementById('presets').addEventListener('dblclick', (e) => { if (e.target.closest('[data-id="custom"]')) document.getElementById('file').click(); });
-    document.getElementById('file').addEventListener('change', (e) => {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = async () => { const img = `url("${r.result}")`; custom = { img, ...(await analyze(img)) }; cur = { id: 'custom' }; presetsBar(); render(); };
-      r.readAsDataURL(f);
+
+    function handleAppClick(app, button) {
+      const data = button.dataset;
+      if (data.nav) {
+        app.scene = data.nav;
+        app.search = '';
+        renderScene(app);
+        updateWallOptions();
+      } else if (data.localMode) {
+        app.mode = data.localMode;
+        if (app.id === 'd') globals.auto = false;
+        updateTheme(app);
+      } else if (data.switch !== undefined) {
+        const index = Number(data.switch);
+        app.switches[index] = !app.switches[index];
+        button.setAttribute('aria-checked', app.switches[index]);
+        button.nextElementSibling.textContent = app.switches[index] ? '已开启' : '未开启';
+      } else if (data.dropdownTrigger !== undefined) {
+        const element = button.closest('.dropdown');
+        const open = button.getAttribute('aria-expanded') !== 'true';
+        if (open) updateDropdown(element, app[element.dataset.dropdown]);
+        showDropdown(element, open, open);
+      } else if (data.option) {
+        const element = button.closest('.dropdown');
+        const type = element.dataset.dropdown;
+        app[type] = data.option;
+        updateDropdown(element, data.option);
+        showDropdown(element, false, true);
+        if (type === 'sort') updateTodos(app);
+      } else if (data.period) {
+        app.period = data.period;
+        for (const item of app.panel.querySelectorAll('[data-period]')) {
+          item.setAttribute('aria-pressed', item === button);
+          item.classList.toggle('is-hover-preview', item !== button && item.dataset.period === (app.period === 'month' ? 'week' : 'month'));
+        }
+        updateStats(app);
+      } else if (data.task || data.done) {
+        if (data.task) app.selected = data.task;
+        else {
+          const task = app.tasks.find((item) => item.id === data.done);
+          task.done = !task.done;
+          updateNav(app);
+        }
+        updateTodos(app);
+        const selector = data.task ? `[data-task="${data.task}"]` : `[data-done="${data.done}"]`;
+        const replacement = app.panel.querySelector(selector) || app.element.querySelector('[aria-current="page"]');
+        replacement.focus();
+      } else if (data.demoAction || data.window) {
+        showFeedback(app, data.demoAction ? `已点击「${data.demoAction}」` : `已预览「${data.window}」${data.window === '关闭' ? '窗口' : ''}`);
+      }
+    }
+
+    document.addEventListener('click', (event) => closeDropdowns(event.target.closest('.dropdown')));
+    root.addEventListener('keydown', (event) => {
+      const dropdownElement = event.target.closest('.dropdown');
+      if (!dropdownElement) return;
+      const trigger = dropdownElement.querySelector('[data-dropdown-trigger]');
+      const open = trigger.getAttribute('aria-expanded') === 'true';
+      if (event.key === 'Escape' && open) {
+        event.preventDefault();
+        showDropdown(dropdownElement, false, true);
+      } else if (event.key === 'Tab' && open) {
+        showDropdown(dropdownElement, false, true);
+      } else if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+        event.preventDefault();
+        if (!open) {
+          trigger.click();
+          return;
+        }
+        const items = [...dropdownElement.querySelectorAll('.menu-item')];
+        const current = items.indexOf(event.target);
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+          : (current + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+        items[next].focus();
+      }
     });
-    document.querySelectorAll('input[name=th]').forEach((x) => x.addEventListener('change', render));
-    presetsBar(); render();
+
+    root.addEventListener('input', (event) => {
+      if (!event.target.matches('[data-range]')) return;
+      const app = apps.find((item) => item.element.contains(event.target));
+      setRange(app, event.target.value);
+    });
+
+    root.addEventListener('submit', (event) => {
+      const form = event.target;
+      if (!form.matches('[data-search], [data-add-task]')) return;
+      event.preventDefault();
+      const app = apps.find((item) => item.element.contains(form));
+      const input = form.querySelector('input');
+      const text = input.value.trim();
+      if (form.matches('[data-search]')) {
+        app.search = text;
+        app.scene = 'all';
+        renderScene(app);
+        return;
+      }
+      if (!text) {
+        input.focus();
+        showFeedback(app, '请输入待办内容');
+        return;
+      }
+      const id = `new-${++app.taskNumber}`;
+      app.tasks.unshift({ id, title: text, tag: TAGS[app.scene] ? app.scene : 'work', due: '', done: false });
+      app.selected = id;
+      input.value = '';
+      if (app.search || app.scene === 'done' || app.scene === 'planned') {
+        app.search = '';
+        app.scene = 'all';
+        renderScene(app);
+        app.panel.querySelector('[data-add-task] input').focus();
+      } else {
+        updateNav(app);
+        updateTodos(app);
+        input.focus();
+      }
+    });
+
+    let uploadNumber = 0;
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      const uploadId = ++uploadNumber;
+      fileInput.value = '';
+      uploadStatus.hidden = false;
+      uploadStatus.textContent = '正在读取图片并提取颜色…';
+      try {
+        const wallpaper = await loadWallpaper(file);
+        if (uploadId !== uploadNumber) return;
+        globals.custom = wallpaper;
+        globals.candidate = 0;
+        uploadStatus.hidden = true;
+        selectBackground(wallpaper);
+      } catch {
+        if (uploadId === uploadNumber) uploadStatus.textContent = '无法读取这张图片，请尝试其他图片文件。';
+      }
+    });
+
+    systemTheme.addEventListener('change', () => apps.forEach(updateTheme));
+    apps.forEach(renderScene);
+    refreshBackground();
   </script>
 </body>
 </html>

@@ -799,13 +799,6 @@ test('#41 背景图：内置背景铺满窗口、面板半透明；上传图片�
   await presets.getByRole('button', { name: '远山' }).click();
   await expect(main.locator('.window')).toHaveClass(/has-bg/);
   expect(await main.locator('.app-bg').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('svg');
-  // #47：主色取自背景（远山为品牌蓝），换成暖沙后控件主色随之改变
-  const primary = () => main.locator('.main').evaluate((e) => getComputedStyle(e).getPropertyValue('--primary').trim());
-  await presets.getByRole('button', { name: '暖沙' }).click();
-  await expect.poll(primary).toMatch(/^#(b45309|[0-9a-f]{6})$/);
-  expect(await primary()).not.toBe('#2563eb');
-  await presets.getByRole('button', { name: '远山' }).click();
-  await expect.poll(primary).toBe('#2563eb');
   // 面板半透明（默认 72%）
   expect(await main.locator('.sidebar').evaluate((e) => getComputedStyle(e).backgroundColor)).toMatch(
     /0\.72|oklab|color\(/,
@@ -848,8 +841,100 @@ test('#41 背景图：内置背景铺满窗口、面板半透明；上传图片�
   expect(await main.locator('.app-bg').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain(
     'data:image/jpeg',
   );
+  const root = main.locator('html');
+  await expect(root).toHaveClass(/\bhas-bg\b/);
+  await expect(root).toHaveCSS('--primary', '#2563eb');
+  await expect(root).toHaveCSS('--acc-tint-surface', '#858585');
 
   await presets.getByRole('button', { name: '无' }).click();
   await expect(main.locator('.app-bg')).toHaveCount(0);
   await expect(main.getByRole('slider', { name: '模糊' })).toHaveCount(0);
+});
+
+test('#47 柔和同调：浅色和深色下拉菜单、统计和 Windows 标题栏随背景切换', async () => {
+  const main = await windowByPage('main');
+  const root = main.locator('html');
+  await main.evaluate(() => window.xtodoy.settings.set('theme', 'light'));
+  await expect(root).not.toHaveClass(/\bdark\b/);
+  await main.locator('.sidebar-footer .nav-item', { hasText: '设置' }).click();
+  const presets = main.getByRole('group', { name: '背景图' });
+  const weekStart = main.getByRole('combobox', { name: '每周起始日' });
+  const menu = main.getByRole('listbox');
+  const selected = menu.locator('.select-item[data-state="checked"]');
+  const menuColors = () =>
+    selected.evaluate((item) => ({
+      field: getComputedStyle(item.closest('.select-content')!).backgroundColor,
+      selection: getComputedStyle(item).backgroundColor,
+      icon: getComputedStyle(item.querySelector('.select-check')!).color,
+    }));
+
+  const tracksTitleBar = await app.evaluate(({ BrowserWindow }) => {
+    if (process.platform !== 'win32') return false;
+    const win = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('/main/index.html'))!;
+    const setOverlay = win.setTitleBarOverlay.bind(win);
+    win.setTitleBarOverlay = (options) => {
+      setOverlay(options);
+      Reflect.set(win, 'lastOverlayForTest', options);
+    };
+    return true;
+  });
+  const titleBar = () =>
+    app.evaluate(({ BrowserWindow }) => {
+      const win = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('/main/index.html'))!;
+      return Reflect.get(win, 'lastOverlayForTest') as { color: string; symbolColor: string } | undefined;
+    });
+
+  await weekStart.click();
+  const defaultColors = await menuColors();
+  expect(defaultColors.icon).toBe('rgb(37, 99, 235)');
+  await main.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+
+  await presets.getByRole('button', { name: '暖沙' }).click();
+  await expect(root).toHaveClass(/\bhas-bg\b/);
+  await expect(root).toHaveCSS('--primary', '#b45309');
+  if (tracksTitleBar) await expect.poll(titleBar).toEqual({ color: '#00000000', symbolColor: '#23212b' });
+  await weekStart.click();
+  await expect(main.locator('#root .select-content')).toHaveCount(0);
+  const lightColors = await menuColors();
+  expect(lightColors.selection).not.toBe(defaultColors.selection);
+  expect(lightColors.field).not.toBe(defaultColors.field);
+  expect(lightColors.icon).toBe('rgb(180, 83, 9)');
+  await main.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+
+  await main.evaluate(() => window.xtodoy.settings.set('theme', 'dark'));
+  await expect(root).toHaveClass(/\bdark\b/);
+  if (tracksTitleBar) await expect.poll(titleBar).toEqual({ color: '#00000000', symbolColor: '#f3eff8' });
+  await weekStart.click();
+  const darkColors = await menuColors();
+  expect(darkColors.selection).not.toBe(lightColors.selection);
+  expect(darkColors.icon).not.toBe(lightColors.icon);
+  expect(darkColors.icon).not.toBe('rgb(96, 165, 250)');
+  await main.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+
+  const statsNav = main.locator('.sidebar-footer .nav-item', { hasText: '统计' });
+  await statsNav.click();
+  await main.getByRole('group', { name: '统计维度' }).getByRole('button', { name: '周' }).click();
+  const chart = main.getByRole('img', { name: /折线图/ });
+  const darkPrimary = await root.evaluate((html) => html.style.getPropertyValue('--acc-d').trim());
+  await expect(chart).toHaveCSS('--chart-1', darkPrimary);
+  await expect(chart.locator('.dot.today')).toHaveCSS('fill', darkColors.icon);
+  await main.getByRole('group', { name: '统计维度' }).getByRole('button', { name: '月' }).click();
+  await expect(main.locator('.hm-cell').first()).toHaveCSS('--heat-4', darkPrimary);
+
+  await main.locator('.sidebar-footer .nav-item', { hasText: '设置' }).click();
+  await presets.getByRole('button', { name: '无' }).click();
+  await expect(root).not.toHaveClass(/\bhas-bg\b/);
+  await expect(main.locator('.window')).not.toHaveClass(/\bhas-bg\b/);
+  expect(await root.evaluate((html) => Array.from(html.style).filter((name) => name.startsWith('--acc-')))).toEqual([]);
+  await expect(root).toHaveCSS('--primary', '#60a5fa');
+  await expect(root).toHaveCSS('--chart-1', '#60a5fa');
+  if (tracksTitleBar) await expect.poll(titleBar).toEqual({ color: '#0c1324', symbolColor: '#e2e8f0' });
+
+  await main.evaluate(() => window.xtodoy.settings.set('theme', 'light'));
+  await expect(root).toHaveCSS('--chart-1', '#2563eb');
+  await weekStart.click();
+  expect(await menuColors()).toEqual(defaultColors);
 });
