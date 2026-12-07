@@ -1,5 +1,7 @@
 import { app, Menu, nativeTheme } from 'electron';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { CUSTOM_BACKGROUND_FILE } from '@shared/background';
 import type { DB } from './db/client';
 import { installCrashGuards, openDatabaseOrRecover } from './app/startup';
 import { bus } from './events/bus';
@@ -63,9 +65,18 @@ let db: DB | null = null;
 let today: TodayService | null = null;
 let settings: SettingsService | null = null;
 
+function hasMainBackground(): boolean {
+  const image = settings?.get().background.image;
+  if (!image) return false;
+  if (image.startsWith('preset:')) return true;
+  if (!image.startsWith('custom:')) return false;
+  const file = image.slice('custom:'.length);
+  return CUSTOM_BACKGROUND_FILE.test(file) && existsSync(join(dataDir, 'backgrounds', file));
+}
+
 /** 打开主窗口并让渲染进程切到指定视图（托盘、通知、悬浮窗调用） */
 function openMain(nav?: NavRequest): void {
-  const win = showMainWindow();
+  const win = showMainWindow(hasMainBackground());
   if (!nav) return;
   const send = (): void => win.webContents.send(Events.navOpen, nav);
   if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send);
@@ -210,6 +221,7 @@ void app.whenReady().then(() => {
     schemaVersion: opened.schemaVersion,
     hardwareAcceleration,
     applyShortcut: (acc) => applyQuickAddShortcut(acc, quickAdd),
+    openMain,
     update,
     holidays,
   });
@@ -217,6 +229,7 @@ void app.whenReady().then(() => {
   bus.on('today.count', updateTrayCount);
   bus.on('time.jumped', () => today?.resync());
   bus.on('reminders.resumed', () => s.set('pausedUntil', null));
+  const syncTitleBarTheme = () => setTitleBarTheme(nativeTheme.shouldUseDarkColors, hasMainBackground());
   bus.on('settings.changed', (patch) => {
     if (patch.floatingEnabled === true) {
       createFloatingWindow(s.get().floatingPos ?? undefined);
@@ -227,9 +240,10 @@ void app.whenReady().then(() => {
     }
     if (patch.autostart !== undefined) applyAutostart(patch.autostart);
     if (patch.holidayAutoUpdate !== undefined) holidays.arm();
+    if (patch.background !== undefined) syncTitleBarTheme();
     refreshTrayMenu();
   });
-  nativeTheme.on('updated', () => setTitleBarTheme(nativeTheme.shouldUseDarkColors));
+  nativeTheme.on('updated', syncTitleBarTheme);
   watchPower();
   today.start();
   scheduler.start();
@@ -277,13 +291,13 @@ void app.whenReady().then(() => {
     }
   });
 
-  if (runMetricsIfRequested()) return;
+  if (runMetricsIfRequested(hasMainBackground())) return;
 
   if (s.get().floatingEnabled) {
     createFloatingWindow(s.get().floatingPos ?? undefined);
     applyFloatingPrefs({ opacity: s.get().floatingOpacity, locked: s.get().floatingLocked });
   }
   // 开机自启时只显示托盘与悬浮窗（FR-BG-05）
-  if (!startedAtLogin()) showMainWindow();
+  if (!startedAtLogin()) openMain();
   handleProtocol(process.argv);
 });
