@@ -20,7 +20,7 @@ import { localDate } from '../domain/time';
 import { chooseBackground, loadBackground } from '../platform/background';
 import { showReminder } from '../platform/notifier';
 import { notificationStatus, openNotificationSettings } from '../platform/notify-status';
-import { destroyFloatingWindow, moveFloatingBy, showMainWindow, snapFloating, windows } from '../platform/windows';
+import { destroyFloatingWindow, moveFloatingBy, snapFloating, windows } from '../platform/windows';
 
 interface Deps {
   todos: TodoService;
@@ -35,6 +35,7 @@ interface Deps {
   dataDir: string;
   schemaVersion: number;
   hardwareAcceleration: boolean;
+  openMain(nav?: NavRequest): void;
   /** 注册快速新建全局快捷键，被占用时返回 false */
   applyShortcut(accelerator: string | null): boolean;
 }
@@ -263,7 +264,7 @@ export function registerIpc(d: Deps): void {
     showReminder(
       { todoId: 'test', title: 'XTodoY 测试通知', body: '点击「完成」或「稍后提醒」验证按钮回调' },
       {
-        open: () => showMainWindow(),
+        open: () => d.openMain(),
         complete: (id) => console.log('[notify] complete', id),
         snooze: (id) => console.log('[notify] snooze', id),
       },
@@ -272,13 +273,7 @@ export function registerIpc(d: Deps): void {
   });
 
   // ---- 悬浮窗 ----
-  const openMainAt = (nav: NavRequest): void => {
-    const win = showMainWindow();
-    const send = (): void => win.webContents.send(Events.navOpen, nav);
-    if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send);
-    else send();
-  };
-  ipcMain.on(Send.floatingOpenMain, () => openMainAt({ view: 'today' }));
+  ipcMain.on(Send.floatingOpenMain, () => d.openMain({ view: 'today' }));
   ipcMain.on(Send.floatingMoveBy, (_e, dx: unknown, dy: unknown) => {
     if (typeof dx === 'number' && typeof dy === 'number' && Number.isFinite(dx) && Number.isFinite(dy)) {
       moveFloatingBy(dx, dy);
@@ -292,8 +287,8 @@ export function registerIpc(d: Deps): void {
   ipcMain.on(Send.floatingMenu, () => {
     const st = d.settings.get();
     Menu.buildFromTemplate([
-      { label: '新建待办', click: () => openMainAt({ view: 'today', focus: 'quick-add' }) },
-      { label: '打开主窗口', click: () => openMainAt({ view: 'today' }) },
+      { label: '新建待办', click: () => d.openMain({ view: 'today', focus: 'quick-add' }) },
+      { label: '打开主窗口', click: () => d.openMain({ view: 'today' }) },
       { type: 'separator' },
       {
         label: '锁定位置',

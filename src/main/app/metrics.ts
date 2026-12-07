@@ -8,17 +8,17 @@ import { createFloatingWindow, showMainWindow } from '../platform/windows';
  *   XTODOY_METRICS_SCENARIO = tray | floating | main
  *   XTODOY_METRICS_OUT      = 结果文件路径
  */
-export function runMetricsIfRequested(): boolean {
+export function runMetricsIfRequested(hasBackground: boolean): boolean {
   const scenario = process.env['XTODOY_METRICS_SCENARIO'];
   const out = process.env['XTODOY_METRICS_OUT'];
   if (!scenario || !out) return false;
 
   if (scenario === 'floating' || scenario === 'main') createFloatingWindow();
-  if (scenario === 'main') showMainWindow();
+  if (scenario === 'main') showMainWindow(hasBackground);
   // 打开主窗口 5 秒后关闭（销毁），验证内存能否回落到"托盘 + 悬浮窗"水平
   if (scenario === 'main-closed') {
     createFloatingWindow();
-    const win = showMainWindow();
+    const win = showMainWindow(hasBackground);
     setTimeout(() => win.close(), 5000);
   }
 

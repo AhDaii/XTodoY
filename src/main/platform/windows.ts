@@ -66,16 +66,23 @@ export const windows = {
   },
 };
 
+function titleBarColors(dark: boolean, hasBackground: boolean): { color: string; symbolColor: string } {
+  return hasBackground
+    ? { color: '#00000000', symbolColor: dark ? '#f3eff8' : '#23212b' }
+    : { color: dark ? '#0c1324' : '#eaf0fd', symbolColor: dark ? '#e2e8f0' : '#0f172a' };
+}
+
 /** 显示主窗口：已存在则恢复并聚焦，否则创建（FR-FLT-02、FR-BG-01） */
-export function showMainWindow(): BrowserWindow {
+export function showMainWindow(hasBackground = false): BrowserWindow {
+  const dark = nativeTheme.shouldUseDarkColors;
   const existing = windows.main;
   if (existing) {
+    setTitleBarTheme(dark, hasBackground);
     if (existing.isMinimized()) existing.restore();
     existing.show();
     existing.focus();
     return existing;
   }
-  const dark = nativeTheme.shouldUseDarkColors;
   mainWin = new BrowserWindow({
     width: 1100,
     height: 720,
@@ -92,8 +99,7 @@ export function showMainWindow(): BrowserWindow {
       : {
           titleBarStyle: 'hidden' as const,
           titleBarOverlay: {
-            color: dark ? '#0c1324' : '#eaf0fd',
-            symbolColor: dark ? '#e2e8f0' : '#0f172a',
+            ...titleBarColors(dark, hasBackground),
             height: 40,
           },
         }),
@@ -113,9 +119,9 @@ export function showMainWindow(): BrowserWindow {
   return mainWin;
 }
 
-export function setTitleBarTheme(dark: boolean): void {
+export function setTitleBarTheme(dark: boolean, hasBackground = false): void {
   if (isMac) return;
-  windows.main?.setTitleBarOverlay({ color: dark ? '#0c1324' : '#eaf0fd', symbolColor: dark ? '#e2e8f0' : '#0f172a' });
+  windows.main?.setTitleBarOverlay(titleBarColors(dark, hasBackground));
 }
 
 /** 悬浮窗：64×64、无边框、透明、置顶、不进任务栏、不抢焦点（FR-FLT-01） */

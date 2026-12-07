@@ -3,6 +3,7 @@ import {
   accentTokens,
   BACKGROUND_PRESETS,
   backgroundAccent,
+  backgroundPalette,
   contrastRatio,
   DEFAULT_BACKGROUND,
   dominantAccent,
@@ -52,6 +53,75 @@ describe('背景主色（#47）', () => {
     }
     // 已满足对比度的颜色不改动
     expect(accentTokens('#2563eb', false).primary).toBe('#2563eb');
+  });
+
+  it.each([
+    '#000000',
+    '#ffffff',
+    '#ffff00',
+    '#ff8000',
+    '#bb7733',
+    '#00ff00',
+    '#00ffff',
+    '#0000ff',
+    '#ff00ff',
+    ...BACKGROUND_PRESETS.map((preset) => preset.accent),
+  ])('为 %s 派生浅色和深色同调色板，保证主色、选中文字和热力图对比度', (seed) => {
+    // 按 app.css 的比例合成不透明的面板与选中底色。
+    const mix = (tint: string, base: string, amount: number, round = Math.round) =>
+      '#' +
+      [1, 3, 5]
+        .map((offset) => {
+          const a = parseInt(tint.slice(offset, offset + 2), 16);
+          const b = parseInt(base.slice(offset, offset + 2), 16);
+          return round(a * amount + b * (1 - amount))
+            .toString(16)
+            .padStart(2, '0');
+        })
+        .join('');
+
+    for (const dark of [false, true]) {
+      const palette = backgroundPalette(seed, dark);
+      const references = dark
+        ? [
+            '#0a1020',
+            '#201827',
+            mix(palette.tintSurface, '#15141a', 0.14, Math.ceil),
+            mix(palette.tintSunken, '#15141a', 0.2, Math.ceil),
+          ]
+        : ['#ffffff'];
+      expect(palette.tintSurface).toMatch(/^#[0-9a-f]{6}$/);
+      expect(palette.tintSunken).toMatch(/^#[0-9a-f]{6}$/);
+      expect(palette.tintSurface).not.toBe(palette.tintSunken);
+      for (const background of references) {
+        expect(contrastRatio(palette.primary, background)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(palette.hover, background)).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(
+        contrastRatio(palette.softFg, mix(palette.primary, dark ? '#211a28' : '#fcfafe', dark ? 0.28 : 0.2)),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(palette.chart1).toBe(palette.primary);
+      expect(palette.chartAreaFrom).toMatch(/^rgba\(\d+, \d+, \d+, 0\.40\)$/);
+      expect(palette.chartAreaTo).toBe(palette.chartAreaFrom.replace('0.40', '0.04'));
+      expect(palette.heat).toHaveLength(5);
+      expect(new Set(palette.heat.map(({ bg }) => bg)).size).toBe(5);
+      expect(palette.heat[4]?.bg).toBe(palette.chart1);
+      for (const { bg, fg } of palette.heat) expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('暖色保留色相；黑白图片使用品牌蓝控件和中性面板', () => {
+    for (const dark of [false, true]) {
+      const warm = backgroundPalette('#ff8000', dark);
+      const [red, green, blue] = [1, 3, 5].map((offset) => parseInt(warm.primary.slice(offset, offset + 2), 16));
+      expect(red).toBeGreaterThan(green!);
+      expect(green).toBeGreaterThan(blue!);
+
+      const neutral = backgroundPalette(null, dark);
+      expect(neutral.primary).toBe(backgroundPalette('#2563eb', dark).primary);
+      expect(neutral.tintSurface).toMatch(/^#([0-9a-f]{2})\1\1$/);
+      expect(neutral.tintSunken).toMatch(/^#([0-9a-f]{2})\1\1$/);
+    }
   });
 
   it('从像素中取饱和度高、数量多的颜色；黑白图片没有主色', () => {

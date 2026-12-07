@@ -94,9 +94,7 @@ a {
   background: var(--background);
 }
 /*
- * 窗口背景图（#41 方案 A，设计系统 §7.12）：背景层铺满窗口，标题栏、侧边栏、内容区、详情面板变为半透明。
- * 模糊用 filter 作用在静态背景层上（只栅格化一次），不使用 backdrop-filter——默认关闭硬件加速时也流畅。
- * 遮罩用与主题同色的 --background：浅色主题提亮、深色主题压暗，保证文字对比度。
+ * 背景图铺满窗口。模糊作用于静态背景层，面板和遮罩用同色系基色混合。
  */
 .window.has-bg {
   position: relative;
@@ -116,66 +114,8 @@ a {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--background);
+  background: var(--bg-sunken-solid);
   opacity: var(--bg-dim);
-}
-/* 面板颜色在 .window 上按原主题色算好（自定义属性在声明处求值），下层再覆盖控件用的变量也不受影响 */
-.window.has-bg {
-  --bg-panel-sunken: color-mix(in srgb, var(--surface-sunken) var(--bg-panel), transparent);
-  --bg-panel-surface: color-mix(in srgb, var(--surface) var(--bg-panel), transparent);
-  /* 吸顶的分组标题需要几乎不透明，否则滚动时下方文字会透出 */
-  --bg-sticky: color-mix(in srgb, var(--surface) 94%, transparent);
-  /* 主色：取自背景（--acc-l / --acc-d 由 App 设置），没有时沿用品牌蓝 */
-  --acc: var(--acc-l, var(--primary));
-  --acc-hover: var(--acc-l-hover, var(--primary-hover));
-  --acc-soft-fg: var(--acc-l-soft-fg, var(--primary-soft-foreground));
-}
-.dark .window.has-bg {
-  --acc: var(--acc-d, var(--primary));
-  --acc-hover: var(--acc-d-hover, var(--primary-hover));
-  --acc-soft-fg: var(--acc-d-soft-fg, var(--primary-soft-foreground));
-}
-.has-bg .titlebar,
-.has-bg .sidebar {
-  background: var(--bg-panel-sunken);
-}
-.has-bg .main,
-.has-bg .detail {
-  background: var(--bg-panel-surface);
-}
-/*
- * 背景下的控件（#47 方案 B，设计系统 §7.12）：输入框、分段按钮、下拉、缩略图等的实色底改为半透明白 / 黑，
- * 选中、悬停、边框随背景着色；主色、选中底、开关、滑块、勾选框、焦点环使用背景主色。
- * 只作用于标题栏与主体，弹层、菜单、对话框（--surface-raised）保持不透明。
- */
-.has-bg > .titlebar,
-.has-bg > .body {
-  --surface: rgba(255, 255, 255, 0.55);
-  --surface-sunken: rgba(255, 255, 255, 0.35);
-  --surface-hover: rgba(15, 23, 42, 0.05);
-  --border: rgba(15, 23, 42, 0.09);
-  --border-strong: rgba(15, 23, 42, 0.16);
-  --control-border: rgba(15, 23, 42, 0.32);
-  --primary: var(--acc);
-  --primary-hover: var(--acc-hover);
-  --primary-soft: color-mix(in srgb, var(--acc) 16%, transparent);
-  --primary-soft-foreground: var(--acc-soft-fg);
-  --surface-selected: color-mix(in srgb, var(--acc) 18%, transparent);
-  --ring: var(--acc);
-}
-.has-bg .lg-head {
-  background: var(--bg-sticky);
-}
-.dark .has-bg > .titlebar,
-.dark .has-bg > .body {
-  --surface: rgba(255, 255, 255, 0.1);
-  --surface-sunken: rgba(255, 255, 255, 0.06);
-  --surface-hover: rgba(255, 255, 255, 0.07);
-  --border: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --control-border: rgba(255, 255, 255, 0.34);
-  --primary-soft: color-mix(in srgb, var(--acc) 24%, transparent);
-  --surface-selected: color-mix(in srgb, var(--acc) 26%, transparent);
 }
 .titlebar {
   -webkit-app-region: drag;
@@ -2883,4 +2823,177 @@ a {
 }
 .header-ctl:empty {
   display: none;
+}
+
+/* 柔和同调：根节点的语义色同时供窗口和挂在 body 下的弹层使用。 */
+html.has-bg {
+  --primary: var(--acc-l);
+  --primary-hover: var(--acc-l-hover);
+  --primary-foreground: #ffffff;
+  --primary-soft-foreground: var(--acc-l-soft-fg);
+  --acc-tint-surface: var(--acc-l-tint-surface);
+  --acc-tint-sunken: var(--acc-l-tint-sunken);
+  --bg-panel-solid: color-mix(in srgb, var(--acc-tint-surface) 9%, #ffffff);
+  --bg-sunken-solid: color-mix(in srgb, var(--acc-tint-sunken) 15%, #faf8fc);
+  --background: var(--bg-sunken-solid);
+  --surface: color-mix(in srgb, var(--bg-panel-solid) 55%, transparent);
+  --surface-sunken: color-mix(in srgb, var(--primary) 9%, transparent);
+  --surface-raised: color-mix(in srgb, var(--acc-tint-surface) 8%, #ffffff);
+  --surface-hover: color-mix(in srgb, var(--primary) 8%, transparent);
+  --surface-selected: color-mix(in srgb, var(--primary) 20%, #fcfafe);
+  --primary-soft: color-mix(in srgb, var(--primary) 17%, #fcfafe);
+
+  --foreground: #23212b;
+  --foreground-muted: color-mix(in srgb, var(--primary) 12%, #49434f);
+  --foreground-subtle: color-mix(in srgb, var(--primary) 12%, #5c5461);
+  --foreground-inverse: var(--bg-panel-solid);
+  --border: color-mix(in srgb, var(--primary) 23%, transparent);
+  --border-strong: color-mix(in srgb, var(--primary) 40%, transparent);
+  --control-border: color-mix(in srgb, var(--primary) 20%, #7a6f7d);
+  --ring: var(--primary);
+  --overlay: color-mix(in srgb, #201827 36%, transparent);
+  --shadow-sm: 0 1px 2px rgb(28 22 33 / 0.08);
+  --shadow-md: 0 4px 12px rgb(28 22 33 / 0.1), 0 1px 3px rgb(28 22 33 / 0.08);
+  --shadow-lg: 0 12px 32px rgb(28 22 33 / 0.16), 0 2px 6px rgb(28 22 33 / 0.1);
+
+  --bg-control-fill: color-mix(in srgb, var(--primary) 11%, transparent);
+  --bg-control-hover: color-mix(in srgb, var(--primary) 18%, transparent);
+  --bg-control-hover-edge: color-mix(in srgb, var(--primary) 75%, var(--control-border));
+  --bg-field-fill: color-mix(in srgb, var(--primary) 7%, var(--surface));
+  --bg-field-focus: 0 0 0 2px color-mix(in srgb, var(--primary) 24%, transparent);
+
+  --chart-1: var(--acc-l-chart-1);
+  --chart-area-from: var(--acc-l-chart-from);
+  --chart-area-to: var(--acc-l-chart-to);
+  --chart-grid: var(--border);
+  --heat-0: var(--acc-l-heat-0);
+  --heat-1: var(--acc-l-heat-1);
+  --heat-2: var(--acc-l-heat-2);
+  --heat-3: var(--acc-l-heat-3);
+  --heat-4: var(--acc-l-heat-4);
+  --heat-0-fg: var(--acc-l-heat-0-fg);
+  --heat-1-fg: var(--acc-l-heat-1-fg);
+  --heat-2-fg: var(--acc-l-heat-2-fg);
+  --heat-3-fg: var(--acc-l-heat-3-fg);
+  --heat-4-fg: var(--acc-l-heat-4-fg);
+}
+
+html.has-bg.dark {
+  --primary: var(--acc-d);
+  --primary-hover: var(--acc-d-hover);
+  --primary-foreground: #201827;
+  --primary-soft-foreground: var(--acc-d-soft-fg);
+  --acc-tint-surface: var(--acc-d-tint-surface);
+  --acc-tint-sunken: var(--acc-d-tint-sunken);
+  --bg-panel-solid: color-mix(in srgb, var(--acc-tint-surface) 14%, #15141a);
+  --bg-sunken-solid: color-mix(in srgb, var(--acc-tint-sunken) 20%, #15141a);
+  --surface: color-mix(in srgb, var(--acc-tint-surface) 9%, transparent);
+  --surface-sunken: color-mix(in srgb, var(--primary) 13%, transparent);
+  --surface-raised: color-mix(in srgb, var(--acc-tint-surface) 14%, #15141a);
+  --surface-hover: color-mix(in srgb, var(--primary) 10%, transparent);
+  --surface-selected: color-mix(in srgb, var(--primary) 28%, #211a28);
+  --primary-soft: color-mix(in srgb, var(--primary) 25%, #211a28);
+
+  --foreground: #f3eff8;
+  --foreground-muted: color-mix(in srgb, var(--primary) 12%, #ded6e4);
+  --foreground-subtle: color-mix(in srgb, var(--primary) 12%, #c4bacb);
+  --control-border: color-mix(in srgb, var(--primary) 20%, #918596);
+  --overlay: color-mix(in srgb, #110e16 58%, transparent);
+  --shadow-sm: 0 1px 2px rgb(15 11 19 / 0.42);
+  --shadow-md: 0 4px 12px rgb(15 11 19 / 0.46), 0 1px 3px rgb(15 11 19 / 0.32);
+  --shadow-lg: 0 12px 32px rgb(15 11 19 / 0.62), 0 2px 6px rgb(15 11 19 / 0.42);
+
+  --bg-control-fill: color-mix(in srgb, var(--primary) 13%, transparent);
+  --bg-control-hover: color-mix(in srgb, var(--primary) 22%, transparent);
+
+  --chart-1: var(--acc-d-chart-1);
+  --chart-area-from: var(--acc-d-chart-from);
+  --chart-area-to: var(--acc-d-chart-to);
+  --heat-0: var(--acc-d-heat-0);
+  --heat-1: var(--acc-d-heat-1);
+  --heat-2: var(--acc-d-heat-2);
+  --heat-3: var(--acc-d-heat-3);
+  --heat-4: var(--acc-d-heat-4);
+  --heat-0-fg: var(--acc-d-heat-0-fg);
+  --heat-1-fg: var(--acc-d-heat-1-fg);
+  --heat-2-fg: var(--acc-d-heat-2-fg);
+  --heat-3-fg: var(--acc-d-heat-3-fg);
+  --heat-4-fg: var(--acc-d-heat-4-fg);
+}
+
+.window.has-bg :is(.titlebar, .sidebar) {
+  background: color-mix(in srgb, var(--bg-sunken-solid) var(--bg-panel), transparent);
+}
+.window.has-bg :is(.main, .detail) {
+  background: color-mix(in srgb, var(--bg-panel-solid) var(--bg-panel), transparent);
+}
+.window.has-bg .lg-head {
+  background: color-mix(in srgb, var(--bg-panel-solid) 94%, transparent);
+}
+
+html.has-bg :is(.btn:not(.primary, .danger, .ghost), .select-trigger, .bg-thumb) {
+  background-color: var(--bg-control-fill);
+  border-color: var(--control-border);
+}
+html.has-bg :is(.btn:not(.primary, .danger, .ghost), .select-trigger, .bg-thumb):hover {
+  background-color: var(--bg-control-hover);
+  border-color: var(--bg-control-hover-edge);
+}
+html.has-bg .icon-btn:hover {
+  background-color: var(--bg-control-hover);
+}
+html.has-bg .select-trigger[data-state='open'] {
+  border-color: var(--primary);
+  box-shadow: var(--bg-field-focus);
+}
+html.has-bg .bg-thumb[style]:hover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--bg-control-hover);
+  pointer-events: none;
+}
+html.has-bg .bg-thumb[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--bg-panel-solid),
+    0 0 0 4px var(--primary);
+}
+
+html.has-bg .seg {
+  background: var(--surface-sunken);
+  border-radius: var(--radius-full);
+}
+html.has-bg .seg button {
+  border-radius: var(--radius-full);
+}
+html.has-bg .seg button:not([aria-pressed='true']):hover {
+  background: var(--bg-control-hover);
+}
+html.has-bg .seg button[aria-pressed='true'] {
+  background: var(--primary-soft);
+  color: var(--primary-soft-foreground);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+html.has-bg :is(.nav-item, .todo) {
+  border-radius: var(--radius-lg);
+}
+html.has-bg :is(.nav-item[aria-current='page'], .todo[aria-selected='true']) {
+  color: var(--primary-soft-foreground);
+}
+
+html.has-bg :is(.input, .textarea, .titlebar .search, .quick-add) {
+  background: var(--bg-field-fill);
+  border-color: var(--control-border);
+}
+html.has-bg :is(.input:focus, .textarea:focus, .titlebar .search:focus-within, .quick-add:focus-within) {
+  border-color: var(--primary);
+  box-shadow: var(--bg-field-focus);
+}
+html.has-bg .switch[aria-checked='false'] {
+  background: var(--bg-control-fill);
+  box-shadow: inset 0 0 0 1px var(--control-border);
+}
+html.has-bg .switch[aria-checked='false']::after {
+  background: var(--control-border);
 }
