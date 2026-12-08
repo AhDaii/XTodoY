@@ -1,7 +1,7 @@
 {
   "name": "xtodoy",
   "productName": "XTodoY",
-  "version": "1.0.0-rc.9",
+  "version": "1.0.0-rc.10",
   "description": "轻量、常驻后台的 PC 桌面待办软件",
   "author": "AhDaii",
   "license": "UNLICENSED",
@@ -25,8 +25,7 @@
     "pack": "pnpm build && electron-builder --win --dir",
     "dist": "pnpm build && electron-builder --win --publish never",
     "spike:metrics": "node scripts/measure-memory.mjs",
-    "test:e2e": "playwright test",
-    "test:perf": "vitest run --config vitest.perf.config.ts"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",
