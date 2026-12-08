@@ -106,7 +106,8 @@ test('标签、循环、提醒与统计：多级标签、每日循环、提醒�
 
   await main.locator('.prop', { hasText: '提醒' }).click();
   const preset = main.locator('.popover .check-row input[type="checkbox"]').first();
-  await preset.check();
+  // 提醒勾选是异步 IPC 受控组件：点击后等待状态同步，避免慢速机器上 .check() 误判
+  await preset.click();
   await expect(preset).toBeChecked();
   await main.keyboard.press('Escape');
   await expect(main.locator('.prop', { hasText: '提醒' })).toContainText('当天');
