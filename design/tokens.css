@@ -51,7 +51,7 @@
   --size-sidebar: 240px;
   --size-rail: 56px;        /* 侧边栏折叠后的图标栏 */
   --size-detail: 360px;
-  --size-floating: 64px;    /* 悬浮窗日历页宽度（64 × 78，窗口 80 × 94，四周留投影） */
+  --size-floating: 64px;    /* 悬浮窗日历页宽度（64 × 78，窗口 88 × 102，四周 12 px 投影留白） */
 
   /* ---------- 圆角 ---------- */
   --radius-xs: 4px;

@@ -103,31 +103,34 @@ export function App() {
 
   const bg = settings?.background;
   const bgUrl = useBackgroundUrl(bg?.image);
+  const bgPanel = bg ? `${Math.round(bg.panel * 100)}%` : null;
   const bgStyle =
     bg && bgUrl
       ? ({
           '--bg-img': bgUrl,
           '--bg-blur': `${bg.blur}px`,
           '--bg-dim': bg.dim,
-          '--bg-panel': `${Math.round(bg.panel * 100)}%`,
+          '--bg-panel': bgPanel,
           '--bg-pos': bg.position,
         } as CSSProperties)
       : undefined;
   const hasBackground = Boolean(bgStyle);
   const accent = bg ? backgroundAccent(bg) : null;
 
-  // 两套配色放在根节点，直接挂在 body 下的弹层也能继承当前主题。
+  // 两套配色与面板不透明度放在根节点，直接挂在 body 下的弹层（如下拉菜单）也能继承当前主题。
   useEffect(() => {
     if (!hasBackground) return;
     const root = document.documentElement;
     const vars = backgroundPaletteVars(accent);
     for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
+    if (bgPanel) root.style.setProperty('--bg-panel', bgPanel);
     root.classList.add('has-bg');
     return () => {
       root.classList.remove('has-bg');
+      root.style.removeProperty('--bg-panel');
       for (const name of Object.keys(vars)) root.style.removeProperty(name);
     };
-  }, [hasBackground, accent]);
+  }, [hasBackground, accent, bgPanel]);
 
   return (
     <div className={`window ${bgStyle ? 'has-bg' : ''}`} style={bgStyle}>
