@@ -240,7 +240,7 @@ void app.whenReady().then(() => {
     }
     if (patch.autostart !== undefined) applyAutostart(patch.autostart);
     if (patch.holidayAutoUpdate !== undefined) holidays.arm();
-    if (patch.background !== undefined) syncTitleBarTheme();
+    if (patch.background !== undefined || patch.theme !== undefined) syncTitleBarTheme();
     refreshTrayMenu();
   });
   nativeTheme.on('updated', syncTitleBarTheme);

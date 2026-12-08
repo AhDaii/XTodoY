@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { AppInfo, DataInfo } from '@shared/ipc';
 import { acceleratorLabel, isMac } from '@shared/platform';
 import { acceleratorFromEvent } from '@shared/shortcut';
@@ -112,6 +112,7 @@ function RangeSetting(p: {
   onCommit(v: number): void;
 }) {
   const [v, setV] = useState(p.value);
+  const ratio = p.max > p.min ? ((v - p.min) / (p.max - p.min)) * 100 : 0;
   const commit = () => {
     if (v !== p.value) p.onCommit(v);
   };
@@ -124,6 +125,7 @@ function RangeSetting(p: {
       <input
         type="range"
         className="range"
+        style={{ '--range-pct': `${ratio}%` } as CSSProperties}
         min={p.min}
         max={p.max}
         step={p.step}

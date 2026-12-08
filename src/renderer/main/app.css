@@ -968,11 +968,44 @@ a {
   position: static;
   transform: none;
 }
-/* 滑块（音效音量，#37） */
+/* 滑块（音效音量 #37、背景参数 #41）：自绘轨道与圆点以跟随主题与背景配色（#59） */
 .range {
+  appearance: none;
   width: 160px;
-  accent-color: var(--primary);
+  height: 20px;
+  margin: 0;
+  background: transparent;
   cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    to right,
+    var(--primary) 0 var(--range-pct, 0%),
+    var(--surface-sunken) var(--range-pct, 0%) 100%
+  );
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  border: 2px solid var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition:
+    background var(--duration-fast),
+    transform var(--duration-fast);
+}
+.range:hover::-webkit-slider-thumb {
+  background: var(--primary-hover);
+  transform: scale(1.08);
+}
+.range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
 }
 
 .input,
@@ -999,6 +1032,11 @@ a {
   outline: 0;
   border-color: var(--primary);
   box-shadow: 0 0 0 1px var(--primary);
+}
+.input:disabled,
+.textarea:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .field-label {
   display: block;
@@ -1294,8 +1332,15 @@ a {
   width: 32px;
   height: 32px;
   border-radius: var(--radius-full);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--control-border);
+  background: var(--surface);
   font-size: var(--text-xs);
+  transition:
+    background var(--duration-fast),
+    border-color var(--duration-fast);
+}
+.weekdays button:hover {
+  background: var(--surface-hover);
 }
 .weekdays button[aria-pressed='true'] {
   background: var(--primary);
@@ -1329,11 +1374,49 @@ a {
 .check-row:hover {
   background: var(--surface-hover);
 }
-.check-row input {
-  accent-color: var(--primary);
+.check-row:has(input:disabled) {
+  cursor: not-allowed;
+}
+.check-row input[type='checkbox'] {
+  appearance: none;
+  flex: none;
   width: 16px;
   height: 16px;
   margin: 0;
+  border: 1.5px solid var(--control-border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast),
+    border-color var(--duration-fast);
+}
+.check-row input[type='checkbox']::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  margin-bottom: 2px;
+  border-right: 2px solid var(--primary-foreground);
+  border-bottom: 2px solid var(--primary-foreground);
+  transform: rotate(45deg) scale(0);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.check-row:hover input[type='checkbox']:not(:checked):not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--primary);
+}
+.check-row input[type='checkbox']:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.check-row input[type='checkbox']:checked::after {
+  transform: rotate(45deg) scale(1);
+}
+.check-row input[type='checkbox']:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .menu {
   min-width: 200px;
@@ -1437,14 +1520,55 @@ a {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   cursor: pointer;
+  transition:
+    background var(--duration-fast),
+    border-color var(--duration-fast);
+}
+.dialog .option:hover {
+  background: var(--surface-hover);
 }
 .dialog .option:has(input:checked) {
   border-color: var(--primary);
   background: var(--primary-soft);
 }
-.dialog .option input {
-  accent-color: var(--primary);
-  margin-top: 3px;
+.dialog .option input[type='radio'] {
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  border: 1.5px solid var(--control-border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background var(--duration-fast),
+    border-color var(--duration-fast);
+}
+.dialog .option input[type='radio']::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--primary-foreground);
+  transform: scale(0);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.dialog .option:hover input[type='radio']:not(:checked) {
+  background: var(--surface-hover);
+  border-color: var(--primary);
+}
+.dialog .option input[type='radio']:checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+.dialog .option input[type='radio']:checked::after {
+  transform: scale(1);
+}
+.dialog .option input[type='radio']:focus-visible {
+  border-radius: var(--radius-full);
 }
 .dialog .option b {
   display: block;
@@ -2287,15 +2411,6 @@ a {
   background: var(--primary);
   box-shadow: 0 0 0 2px var(--surface-sunken);
 }
-.proto-select-unused {
-  height: 24px;
-  padding: 0 6px;
-  border-radius: var(--radius-sm);
-  border: 1px solid #475569;
-  background: #1e293b;
-  color: #e2e8f0;
-  font-size: var(--text-xs);
-}
 .update-status {
   display: flex;
   align-items: center;
@@ -2838,7 +2953,12 @@ html.has-bg {
   --background: var(--bg-sunken-solid);
   --surface: color-mix(in srgb, var(--bg-panel-solid) 55%, transparent);
   --surface-sunken: color-mix(in srgb, var(--primary) 9%, transparent);
-  --surface-raised: color-mix(in srgb, var(--acc-tint-surface) 8%, #ffffff);
+  --bg-raised-solid: color-mix(in srgb, var(--acc-tint-surface) 14%, #ffffff);
+  --surface-raised: color-mix(
+    in srgb,
+    var(--bg-raised-solid) clamp(68%, calc(var(--bg-panel, 72%) + 2%), 92%),
+    transparent
+  );
   --surface-hover: color-mix(in srgb, var(--primary) 8%, transparent);
   --surface-selected: color-mix(in srgb, var(--primary) 20%, #fcfafe);
   --primary-soft: color-mix(in srgb, var(--primary) 17%, #fcfafe);
@@ -2889,7 +3009,12 @@ html.has-bg.dark {
   --bg-sunken-solid: color-mix(in srgb, var(--acc-tint-sunken) 20%, #15141a);
   --surface: color-mix(in srgb, var(--acc-tint-surface) 9%, transparent);
   --surface-sunken: color-mix(in srgb, var(--primary) 13%, transparent);
-  --surface-raised: color-mix(in srgb, var(--acc-tint-surface) 14%, #15141a);
+  --bg-raised-solid: color-mix(in srgb, var(--acc-tint-surface) 22%, #1b1a23);
+  --surface-raised: color-mix(
+    in srgb,
+    var(--bg-raised-solid) clamp(58%, calc(var(--bg-panel, 72%) - 8%), 88%),
+    transparent
+  );
   --surface-hover: color-mix(in srgb, var(--primary) 10%, transparent);
   --surface-selected: color-mix(in srgb, var(--primary) 28%, #211a28);
   --primary-soft: color-mix(in srgb, var(--primary) 25%, #211a28);
@@ -2930,17 +3055,57 @@ html.has-bg.dark {
 .window.has-bg .lg-head {
   background: color-mix(in srgb, var(--bg-panel-solid) 94%, transparent);
 }
+html.has-bg :is(.popover, .select-content, .dialog, .menu) {
+  background: var(--surface-raised);
+  border-color: var(--border-strong);
+  backdrop-filter: blur(24px) saturate(1.3);
+  box-shadow:
+    var(--shadow-lg),
+    inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+html.has-bg.dark :is(.popover, .select-content, .dialog, .menu) {
+  box-shadow:
+    var(--shadow-lg),
+    inset 0 1px 0 rgb(255 255 255 / 0.1);
+}
 
-html.has-bg :is(.btn:not(.primary, .danger, .ghost), .select-trigger, .bg-thumb) {
+html.has-bg
+  :is(.btn:not(.primary, .danger, .ghost), .select-trigger, .bg-thumb, .weekdays button:not([aria-pressed='true'])) {
   background-color: var(--bg-control-fill);
   border-color: var(--control-border);
 }
-html.has-bg :is(.btn:not(.primary, .danger, .ghost), .select-trigger, .bg-thumb):hover {
+html.has-bg
+  :is(
+    .btn:not(.primary, .danger, .ghost),
+    .select-trigger,
+    .bg-thumb,
+    .weekdays button:not([aria-pressed='true'])
+  ):hover {
   background-color: var(--bg-control-hover);
   border-color: var(--bg-control-hover-edge);
 }
-html.has-bg .icon-btn:hover {
+html.has-bg :is(.icon-btn, .btn.ghost):hover {
   background-color: var(--bg-control-hover);
+}
+html.has-bg :is(.check-row input[type='checkbox'], .dialog .option input[type='radio']):not(:checked) {
+  background-color: var(--bg-control-fill);
+  border-color: var(--control-border);
+}
+html.has-bg .check-row:hover input[type='checkbox']:not(:checked):not(:disabled),
+html.has-bg .dialog .option:hover input[type='radio']:not(:checked) {
+  background-color: var(--bg-control-hover);
+  border-color: var(--bg-control-hover-edge);
+}
+html.has-bg .range::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--primary) 0 var(--range-pct, 0%),
+    var(--bg-control-fill) var(--range-pct, 0%) 100%
+  );
+  box-shadow: inset 0 0 0 1px var(--control-border);
+}
+html.has-bg .range::-webkit-slider-thumb {
+  border-color: var(--bg-panel-solid);
 }
 html.has-bg .select-trigger[data-state='open'] {
   border-color: var(--primary);
@@ -2996,4 +3161,29 @@ html.has-bg .switch[aria-checked='false'] {
 }
 html.has-bg .switch[aria-checked='false']::after {
   background: var(--control-border);
+}
+html.has-bg .sd.today {
+  box-shadow:
+    0 0 0 2px var(--bg-panel-solid),
+    0 0 0 3px var(--primary);
+}
+html.has-bg .chart .dot {
+  fill: var(--bg-panel-solid);
+}
+html.has-bg .chart .dot.today {
+  fill: var(--chart-1);
+  stroke: var(--bg-panel-solid);
+}
+html.has-bg .hm-cell.is-today {
+  box-shadow:
+    0 0 0 2px var(--bg-panel-solid),
+    0 0 0 4px var(--primary);
+}
+html.has-bg .hm-cell.is-sel {
+  box-shadow:
+    0 0 0 2px var(--bg-panel-solid),
+    0 0 0 4px var(--foreground);
+}
+html.has-bg .timeline .node {
+  box-shadow: 0 0 0 3px var(--bg-panel-solid);
 }

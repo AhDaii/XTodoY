@@ -5,11 +5,12 @@ import { Events } from '@shared/ipc';
 import { preloadPath, rendererEntry, resourcePath } from '../app/paths';
 import { cardVisible, clampToArea, snapToEdges } from '../domain/floating';
 
-// 64 × 78 日历页 + 四周 8 px 投影（设计系统 §7.5）
-const FLOATING_W = 80;
-const FLOATING_H = 94;
-// 日历页距屏幕边缘 24 px（窗口四周已有 8 px 投影留白）
-const EDGE_MARGIN = 16;
+// 64 × 78 日历页 + 四周 12 px 投影留白，避免投影在窗口边界被裁成方形（#58）
+const CARD_INSET = 12;
+const FLOATING_W = 64 + CARD_INSET * 2;
+const FLOATING_H = 78 + CARD_INSET * 2;
+// 日历页距屏幕边缘 24 px（窗口四周已有 12 px 投影留白）
+const EDGE_MARGIN = 12;
 
 const secure: BrowserWindowConstructorOptions['webPreferences'] = {
   contextIsolation: true,
@@ -134,6 +135,9 @@ export function createFloatingWindow(saved?: { x: number; y: number }): BrowserW
     height: FLOATING_H,
     frame: false,
     transparent: true,
+    backgroundColor: '#00000000',
+    thickFrame: false,
+    roundedCorners: false,
     resizable: false,
     maximizable: false,
     minimizable: false,
@@ -167,8 +171,6 @@ export function applyFloatingPrefs(p: { opacity: number; locked: boolean }): voi
 }
 
 const FLOATING_SIZE = { width: FLOATING_W, height: FLOATING_H };
-/** 窗口四周透明的投影留白；卡片 = 窗口向内缩 8 px */
-const CARD_INSET = 8;
 
 /** 鼠标所在显示器的工作区：拖到另一块屏幕时随之切换 */
 const areaUnderCursor = () => screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;

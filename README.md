@@ -32,8 +32,7 @@
 pnpm install        # 安装依赖
 pnpm dev            # 开发模式启动
 pnpm test           # 单元测试
-pnpm build && pnpm test:e2e   # 端到端测试
-pnpm test:perf      # 容量与性能测试（1 万条事项）
+pnpm build && pnpm test:e2e   # 核心端到端冒烟测试
 pnpm dist           # 打包当前平台的安装包到 release/
 ```
 
