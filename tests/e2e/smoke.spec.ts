@@ -190,40 +190,90 @@ test('主题、背景图与控件样式：复选框、单选框、滑块和下�
   await expect(root).toHaveCSS('--primary', '#2563eb');
 });
 
-test('悬浮窗与后台常驻：透明窗口留足阴影边距无方形裁切，关闭主窗口后可点击恢复（#58）', async () => {
+test('悬浮窗与后台常驻：透明窗口留足阴影边距、连续拖动不膨胀（#58、#63），关闭主窗口后可点击恢复', async () => {
   const main = await windowByPage('main');
   const floating = await windowByPage('floating');
 
-  const layout = await floating.evaluate(() => {
-    const htmlBg = getComputedStyle(document.documentElement).backgroundColor;
-    const bodyBg = getComputedStyle(document.body).backgroundColor;
+  const readFloatingMetrics = async () => {
+    const dom = await floating.evaluate(() => {
+      const htmlBg = getComputedStyle(document.documentElement).backgroundColor;
+      const bodyBg = getComputedStyle(document.body).backgroundColor;
+      const tile = document.getElementById('tile')!;
+      const rect = tile.getBoundingClientRect();
+      const shadow = getComputedStyle(tile).boxShadow;
+      return {
+        vw: window.innerWidth,
+        vh: window.innerHeight,
+        insetLeft: Math.round(rect.left),
+        insetTop: Math.round(rect.top),
+        insetRight: Math.round(window.innerWidth - rect.right),
+        insetBottom: Math.round(window.innerHeight - rect.bottom),
+        htmlBg,
+        bodyBg,
+        shadow,
+      };
+    });
+    const native = await app!.evaluate(({ BrowserWindow }) => {
+      const win = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('/floating/index.html'))!;
+      return { bounds: win.getBounds(), content: win.getContentBounds() };
+    });
+    return { dom, native };
+  };
+
+  const before = await readFloatingMetrics();
+
+  expect(before.dom.htmlBg).toBe('rgba(0, 0, 0, 0)');
+  expect(before.dom.bodyBg).toBe('rgba(0, 0, 0, 0)');
+  expect(before.dom.vw).toBeGreaterThanOrEqual(88);
+  expect(before.dom.vw).toBeLessThanOrEqual(90);
+  expect(before.dom.vh).toBeGreaterThanOrEqual(102);
+  expect(before.dom.vh).toBeLessThanOrEqual(104);
+  expect(before.dom.insetLeft).toBeGreaterThanOrEqual(12);
+  expect(before.dom.insetTop).toBeGreaterThanOrEqual(12);
+  expect(before.dom.insetRight).toBeGreaterThanOrEqual(12);
+  expect(before.dom.insetBottom).toBeGreaterThanOrEqual(12);
+  expect(before.native.content.width).toBe(88);
+  expect(before.native.content.height).toBe(102);
+  // 投影最大模糊半径 ≤ 5px，留白 12px 足以让投影在窗口边界前完全衰减
+  const blurValues = [...before.dom.shadow.matchAll(/(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]));
+  expect(Math.max(0, ...blurValues)).toBeLessThanOrEqual(5);
+
+  // 回归 #63：连续拖动 60 步（含奇数像素位移）后，窗口尺寸在非 100% DPI 下也不得膨胀
+  await floating.evaluate(() => {
     const tile = document.getElementById('tile')!;
-    const rect = tile.getBoundingClientRect();
-    const shadow = getComputedStyle(tile).boxShadow;
-    return {
-      vw: window.innerWidth,
-      vh: window.innerHeight,
-      insetLeft: Math.round(rect.left),
-      insetTop: Math.round(rect.top),
-      insetRight: Math.round(window.innerWidth - rect.right),
-      insetBottom: Math.round(window.innerHeight - rect.bottom),
-      htmlBg,
-      bodyBg,
-      shadow,
-    };
+    let sx = 600;
+    let sy = 500;
+    tile.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1, screenX: sx, screenY: sy }),
+    );
+    for (let i = 0; i < 60; i++) {
+      sx -= i % 2 === 0 ? 1 : 2;
+      sy -= 1;
+      tile.dispatchEvent(
+        new PointerEvent('pointermove', { bubbles: true, button: 0, pointerId: 1, screenX: sx, screenY: sy }),
+      );
+    }
+    tile.dispatchEvent(
+      new PointerEvent('pointerup', { bubbles: true, button: 0, pointerId: 1, screenX: sx, screenY: sy }),
+    );
   });
 
-  expect(layout.htmlBg).toBe('rgba(0, 0, 0, 0)');
-  expect(layout.bodyBg).toBe('rgba(0, 0, 0, 0)');
-  expect(layout.vw).toBeGreaterThanOrEqual(88);
-  expect(layout.vh).toBeGreaterThanOrEqual(102);
-  expect(layout.insetLeft).toBeGreaterThanOrEqual(12);
-  expect(layout.insetTop).toBeGreaterThanOrEqual(12);
-  expect(layout.insetRight).toBeGreaterThanOrEqual(12);
-  expect(layout.insetBottom).toBeGreaterThanOrEqual(12);
-  // 投影最大模糊半径 ≤ 5px，留白 12px 足以让投影在窗口边界前完全衰减
-  const blurValues = [...layout.shadow.matchAll(/(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]));
-  expect(Math.max(0, ...blurValues)).toBeLessThanOrEqual(5);
+  // 通过一次同通道 invoke 确保此前排队的 60 次 moveBy 与 dragEnd 均已被主进程处理完毕
+  await floating.evaluate(() => window.xtodoy.getToday());
+
+  const after = await readFloatingMetrics();
+  expect(after.native.bounds.x).toBeLessThan(before.native.bounds.x - 50);
+  expect(after.native.bounds.y).toBeLessThan(before.native.bounds.y - 30);
+  expect(after.native.bounds.width).toBeLessThanOrEqual(90);
+  expect(after.native.bounds.height).toBeLessThanOrEqual(104);
+  expect(after.native.content.width).toBe(88);
+  expect(after.native.content.height).toBe(102);
+  expect(after.dom.vw).toBeLessThanOrEqual(90);
+  expect(after.dom.vh).toBeLessThanOrEqual(104);
+  expect(after.dom.insetLeft).toBeLessThanOrEqual(14);
+  expect(after.dom.insetTop).toBeLessThanOrEqual(14);
+  expect(after.dom.insetRight).toBeLessThanOrEqual(14);
+  expect(after.dom.insetBottom).toBeLessThanOrEqual(14);
 
   await main.close();
   await expect.poll(() => app!.windows().some((w) => w.url().includes('/main/index.html'))).toBe(false);
