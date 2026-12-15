@@ -46,7 +46,11 @@ let dragging = false;
 
 tile.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
-  tile.setPointerCapture(e.pointerId);
+  try {
+    tile.setPointerCapture(e.pointerId);
+  } catch {
+    // 合成事件没有活跃指针 ID 时忽略捕获失败
+  }
   start = { x: e.screenX, y: e.screenY };
   last = { ...start };
   dragging = false;
@@ -57,19 +61,26 @@ tile.addEventListener('pointermove', (e) => {
   if (!dragging && Math.hypot(e.screenX - start.x, e.screenY - start.y) > 3) dragging = true;
   if (dragging) {
     tile.classList.add('dragging');
-    window.xtodoy.moveBy(e.screenX - last.x, e.screenY - last.y);
-    last = { x: e.screenX, y: e.screenY };
+    const dx = Math.round(e.screenX - last.x);
+    const dy = Math.round(e.screenY - last.y);
+    if (dx !== 0 || dy !== 0) {
+      window.xtodoy.moveBy(dx, dy);
+      last = { x: last.x + dx, y: last.y + dy };
+    }
   }
 });
 
-tile.addEventListener('pointerup', (e) => {
+function finishPointer(e: PointerEvent, cancelled: boolean): void {
   if (!start) return;
-  tile.releasePointerCapture(e.pointerId);
+  if (tile.hasPointerCapture(e.pointerId)) tile.releasePointerCapture(e.pointerId);
   tile.classList.remove('dragging');
   if (dragging) window.xtodoy.dragEnd();
-  else window.xtodoy.openMain();
+  else if (!cancelled) window.xtodoy.openMain();
   start = null;
-});
+}
+
+tile.addEventListener('pointerup', (e) => finishPointer(e, false));
+tile.addEventListener('pointercancel', (e) => finishPointer(e, true));
 
 tile.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') window.xtodoy.openMain();
