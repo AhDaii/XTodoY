@@ -12,8 +12,13 @@ export interface Point {
   y: number;
 }
 
-/** 取整，并把 -0 变成 0（Electron 的 setPosition 不接受 -0，rc.1 中拖到屏幕边缘时报错） */
+/** 取整，并把 -0 变成 0（Electron 的 setBounds / setPosition 不接受 -0，rc.1 中拖到屏幕边缘时报错） */
 const int = (v: number): number => Math.round(v) | 0;
+
+/** 生成用于 setBounds 的整数矩形，始终携带固定宽高以避免 Windows 非 100% DPI 下窗口持续变大（#63） */
+export function floatingBounds(pos: Point, size: { width: number; height: number }): Rect {
+  return { x: int(pos.x), y: int(pos.y), width: int(size.width), height: int(size.height) };
+}
 
 /** 让卡片完整留在工作区内（拖动过程中调用，卡片不会被拖出屏幕而显示不全） */
 export function clampToArea(pos: Point, size: { width: number; height: number }, area: Rect, inset: number): Point {

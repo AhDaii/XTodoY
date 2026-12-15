@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardVisible, clampToArea, snapToEdges } from '../../src/main/domain/floating';
+import { cardVisible, clampToArea, floatingBounds, snapToEdges } from '../../src/main/domain/floating';
 
 // 窗口 88 × 102，四周 12 px 透明投影留白；工作区 1920 × 1040（任务栏 40 px）
 const size = { width: 88, height: 102 };
@@ -39,5 +39,12 @@ describe('悬浮窗位置（FR-FLT-04）', () => {
     expect(cardVisible({ x: -12, y: -12 }, size, [area], inset)).toBe(true);
     expect(cardVisible({ x: -13, y: 100 }, size, [area], inset)).toBe(false);
     expect(cardVisible({ x: 2500, y: 100 }, size, [area], inset)).toBe(false);
+  });
+
+  it('setBounds 矩形始终锁定固定整数尺寸且不出现 -0（#63）', () => {
+    const b = floatingBounds({ x: -0.2, y: 401.4 }, size);
+    expect(b).toEqual({ x: 0, y: 401, width: 88, height: 102 });
+    expect(Object.is(b.x, -0)).toBe(false);
+    expect(Number.isInteger(b.width) && Number.isInteger(b.height)).toBe(true);
   });
 });

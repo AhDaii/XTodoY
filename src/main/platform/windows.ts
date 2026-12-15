@@ -3,7 +3,7 @@ import { app, BrowserWindow, nativeTheme, screen, shell, type BrowserWindowConst
 const isMac = process.platform === 'darwin';
 import { Events } from '@shared/ipc';
 import { preloadPath, rendererEntry, resourcePath } from '../app/paths';
-import { cardVisible, clampToArea, snapToEdges } from '../domain/floating';
+import { cardVisible, clampToArea, floatingBounds, snapToEdges } from '../domain/floating';
 
 // 64 × 78 日历页 + 四周 12 px 投影留白，避免投影在窗口边界被裁成方形（#58）
 const CARD_INSET = 12;
@@ -125,7 +125,35 @@ export function setTitleBarTheme(dark: boolean, hasBackground = false): void {
   windows.main?.setTitleBarOverlay(titleBarColors(dark, hasBackground));
 }
 
-/** 悬浮窗：64×64、无边框、透明、置顶、不进任务栏、不抢焦点（FR-FLT-01） */
+const FLOATING_SIZE = { width: FLOATING_W, height: FLOATING_H };
+
+let enforcingFloatingBounds = false;
+
+/**
+ * 始终使用 setBounds 显式传入固定宽高（#63）：
+ * Windows 非 100% DPI 下 setPosition 会读回向上取整后的窗口尺寸并累加，导致拖动时透明窗口不断膨胀并拦截周围点击。
+ */
+function setFloatingBounds(win: BrowserWindow, pos: { x: number; y: number }): void {
+  enforcingFloatingBounds = true;
+  try {
+    win.setBounds(floatingBounds(pos, FLOATING_SIZE));
+  } finally {
+    enforcingFloatingBounds = false;
+  }
+}
+
+function keepFloatingBounds(clamp: boolean): void {
+  const win = windows.floating;
+  if (!win || enforcingFloatingBounds) return;
+  const [x = 0, y = 0] = win.getPosition();
+  const target = clamp
+    ? (validPosition({ x, y }) ??
+      clampToArea({ x, y }, FLOATING_SIZE, screen.getDisplayNearestPoint({ x, y }).workArea, CARD_INSET))
+    : { x, y };
+  setFloatingBounds(win, target);
+}
+
+/** 悬浮窗：64×78 日历卡片 + 投影留白、无边框、透明、置顶、不进任务栏、不抢焦点（FR-FLT-01） */
 export function createFloatingWindow(saved?: { x: number; y: number }): BrowserWindow {
   if (windows.floating) return windows.floating;
   const pos = validPosition(saved) ?? defaultPosition();
@@ -133,6 +161,10 @@ export function createFloatingWindow(saved?: { x: number; y: number }): BrowserW
     ...pos,
     width: FLOATING_W,
     height: FLOATING_H,
+    minWidth: FLOATING_W,
+    minHeight: FLOATING_H,
+    maxWidth: FLOATING_W,
+    maxHeight: FLOATING_H,
     frame: false,
     transparent: true,
     backgroundColor: '#00000000',
@@ -149,11 +181,29 @@ export function createFloatingWindow(saved?: { x: number; y: number }): BrowserW
     show: false,
     webPreferences: { ...secure, preload: preloadPath('floating') },
   });
+  setFloatingBounds(floatingWin, pos);
   floatingWin.setAlwaysOnTop(true, 'screen-saver');
   floatingWin.setVisibleOnAllWorkspaces(true);
   harden(floatingWin);
-  floatingWin.once('ready-to-show', () => floatingWin?.showInactive());
-  floatingWin.on('closed', () => (floatingWin = null));
+  floatingWin.on('resize', () => {
+    const win = windows.floating;
+    if (!win || enforcingFloatingBounds) return;
+    const cb = win.getContentBounds();
+    if (cb.width !== FLOATING_W || cb.height !== FLOATING_H) keepFloatingBounds(false);
+  });
+  const onDisplayChange = (): void => keepFloatingBounds(true);
+  screen.on('display-metrics-changed', onDisplayChange);
+  screen.on('display-removed', onDisplayChange);
+  floatingWin.once('ready-to-show', () => {
+    if (!floatingWin || floatingWin.isDestroyed()) return;
+    keepFloatingBounds(false);
+    floatingWin.showInactive();
+  });
+  floatingWin.on('closed', () => {
+    screen.removeListener('display-metrics-changed', onDisplayChange);
+    screen.removeListener('display-removed', onDisplayChange);
+    floatingWin = null;
+  });
   load(floatingWin, 'floating');
   return floatingWin;
 }
@@ -170,27 +220,25 @@ export function applyFloatingPrefs(p: { opacity: number; locked: boolean }): voi
   windows.floating?.setOpacity(p.opacity / 100);
 }
 
-const FLOATING_SIZE = { width: FLOATING_W, height: FLOATING_H };
-
 /** 鼠标所在显示器的工作区：拖到另一块屏幕时随之切换 */
 const areaUnderCursor = () => screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
 
 /** 拖动：卡片始终完整留在鼠标所在屏幕的工作区内（rc.1 反馈：拖到边缘时显示不全） */
 export function moveFloatingBy(dx: number, dy: number): void {
   const win = windows.floating;
-  if (!win || floatingLocked) return;
+  if (!win || floatingLocked || (dx === 0 && dy === 0)) return;
   const [x = 0, y = 0] = win.getPosition();
   const p = clampToArea({ x: x + dx, y: y + dy }, FLOATING_SIZE, areaUnderCursor(), CARD_INSET);
-  win.setPosition(p.x, p.y);
+  setFloatingBounds(win, p);
 }
 
 /** 松开：靠近屏幕边缘（20 px 内）时贴边吸附，返回最终位置 */
 export function snapFloating(): { x: number; y: number } | null {
   const win = windows.floating;
-  if (!win) return null;
+  if (!win || floatingLocked) return null;
   const [x = 0, y = 0] = win.getPosition();
   const p = snapToEdges({ x, y }, FLOATING_SIZE, areaUnderCursor(), CARD_INSET);
-  win.setPosition(p.x, p.y);
+  setFloatingBounds(win, p);
   return p;
 }
 
